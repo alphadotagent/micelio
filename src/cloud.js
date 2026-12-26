@@ -1,5 +1,6 @@
+import {submissions} from './requests.js'
 import {readFileSync} from 'node:fs'
-import {get,put} from '@vercel/blob'
+import {get,put,head,BlobNotFoundError} from '@vercel/blob'
 import {registry} from '../src/core.js'
 import {signer} from '../src/sign.js'
 import {createPrivateKey,createPublicKey} from 'node:crypto'
@@ -8,14 +9,16 @@ import QR from 'qrcode'
 const url='https://micelio-alpha-docere.vercel.app/'
 const path='pilot/events-v1.json'
 async function open(){
+ const current=await head(path).catch(e=>{if(e instanceof BlobNotFoundError)return null;throw e})
  const blob=await get(path,{access:'private',useCache:false})
+ if(!!current!==!!blob||current&&!current.etag)throw Error('Inconsistent storage')
  const events=blob?JSON.parse(await new Response(blob.stream).text()):[]
  let dirty=false
  return {list:()=>events,get:id=>events.find(e=>e.id===id),
  save:e=>{dirty=true;if(!events.includes(e))events.unshift(e)},
  async commit(){
   if(!dirty)return
-  await put(path,JSON.stringify(events),{access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!blob,...(blob?{ifMatch:blob.blob.etag}:{})})
+  await put(path,JSON.stringify(events),{access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!blob,...(blob?{ifMatch:current.etag}:{})})
  }}
 }
 export function route(endpoint){
@@ -27,9 +30,10 @@ export function route(endpoint){
  const token=req.headers.authorization
  const auth=k=>!!process.env[k]?.trim()&&token==='Bearer '+process.env[k].trim()
  const admin=auth('MICELIO_ADMIN'),integration=auth('MICELIO_TRAMA')
- const read=req.method==='GET'&&endpoint==='events'
+ const source=integration?'trama':auth('MICELIO_LEGACY')?'legacy':null
+ const read=req.method==='GET'&&['events','requests'].includes(endpoint)
  if(!read&&req.method!=='POST')return fail(405,'Método no permitido')
- if(endpoint!=='verify'){
+ if(endpoint==='requests'){if(!source)return fail(403,'Usa una clave de integración')}else if(endpoint!=='verify'){
   if(!admin&&!integration)return fail(401,'Clave incorrecta o ausente')
   if(!admin&&(read||!['events','participants'].includes(endpoint)))return fail(403,'Operación reservada a administración')
  }
@@ -42,10 +46,11 @@ export function route(endpoint){
  }
  const store=await open()
  const app=registry(store,signer(key))
- if(read)return res.json(app.list())
+ if(read&&endpoint!=='requests')return res.json(app.list())
  let result,proof
  try{
- if(endpoint==='events'){
+ if(endpoint==='requests')result=submissions(app,store,source,read?null:b)
+ else if(endpoint==='events'){
   const event=app.create(b)
   event.origin=admin?'admin':'trama'
   result={id:event.id}

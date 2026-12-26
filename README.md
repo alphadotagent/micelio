@@ -1,5 +1,5 @@
 # Micelio · Alpha Docere
-**Piloto 0.1 · Memoria de actividades y diplomas verificables**
+**Piloto 0.2 · Memoria de actividades y diplomas verificables**
 
 [Manifiesto](MANIFIESTO.md) · [Benchmark](docs/BENCHMARK.md) · [Ruta](docs/RUTA.md) · [Autoridad y entidades](docs/ENTIDADES.md)
 
@@ -13,7 +13,7 @@ Para verificar, abre el QR o enlace en el dominio oficial. Compara todos los dat
 
 ## Trama como primer consumidor
 
-Trama y Legacy siguen sin modificaciones. Los formularios públicos nunca reciben secretos. Solo el servidor de Trama enviaría Authorization Bearer con MICELIO_TRAMA mediante HTTPS. En Swagger se pega la clave sin prefijo. Nunca compartir la de administración con otros servicios. Cada llamada de escritura modifica el piloto. Los identificadores de ejemplo se sustituyen por los devueltos al crear recursos.
+Trama y [Alpha Legacy](https://github.com/alphadotagent/alpha-legacy-app) consumen GET y POST /api/requests mediante adaptadores del lado servidor. Cada uno solo consulta sus propias solicitudes. El operador revisa, confirma y emite en Micelio. El enlace vuelve al cliente al actualizar. El alcance es una participación concreta, sin certificar calidad comercial ni representación institucional. Los formularios públicos nunca reciben secretos. Solo el servidor de Trama enviaría Authorization Bearer con MICELIO_TRAMA mediante HTTPS. En Swagger se pega la clave sin prefijo. Nunca compartir la de administración con otros servicios. Cada llamada de escritura modifica el piloto. Los identificadores de ejemplo se sustituyen por los devueltos al crear recursos.
 
 | Operación bajo /api | Permisos | Resultado |
 |---|---|---|
@@ -25,7 +25,7 @@ Trama y Legacy siguen sin modificaciones. Los formularios públicos nunca recibe
 | POST /activities | Equipo | Constancia de actividad sin nómina |
 | POST /verify | Público | Firma válida y datos o valid=false |
 
-La integración inicial es de ingreso. Antes de agregar clientes separar sus credenciales, ámbitos, cuotas e identificadores idempotentes. No reintentar altas a ciegas. Si hay conflicto revisar el estado antes de reenviar.
+La solicitud combina actividad y participación. La referencia, fecha y título permiten reintentar el mismo envío sin duplicar. Antes de agregar clientes separar sus credenciales, ámbitos, cuotas e identificadores idempotentes. No reintentar altas a ciegas. Si hay conflicto revisar el estado antes de reenviar.
 
 ## Diseño y reproducción
 
@@ -33,9 +33,13 @@ La integración inicial es de ingreso. Antes de agregar clientes separar sus cre
 - **Extensión y sustitución.** registry recibe almacén, emisor y reloj. Los adaptadores comparten get, list y save. En nube se abre una instantánea por solicitud y se confirma con control de versión.
 - **Interfaces pequeñas e inversión de dependencias.** El núcleo depende de capacidades inyectadas. El verificador funciona sin acceso de escritura ni clave privada. La política de entidades se prueba aparte.
 - **Entornos independientes.** Node 24, npm ci y npm test. El entorno local usa npm start con archivo SQLite y clave local originales en private/. Un clon no puede emitir como el piloto. Para un emisor nuevo se requiere su propia pareja de claves, dominio verificador y configuración de enlaces. Fijar primero ese dominio en los adaptadores. Nunca sobrescribir claves públicas que respalden diplomas existentes.
-- **Vercel.** Ejecutar node build.mjs desde la raíz. Publica solo public/ y funciones api/. Usar Blob privado con BLOB_READ_WRITE_TOKEN y variables sensibles MICELIO_ADMIN, MICELIO_TRAMA y MICELIO_CLOUD (clave Ed25519 PKCS8 DER en base64 correspondiente a verificador/cloud.json). verificador/key.json es la clave pública del piloto local. No desplegar por separado la subcarpeta verificador.
+- **Vercel.** Ejecutar node build.mjs desde la raíz. Publica solo public/ y funciones api/. Usar Blob privado con BLOB_READ_WRITE_TOKEN y variables sensibles MICELIO_ADMIN, MICELIO_TRAMA, MICELIO_LEGACY y MICELIO_CLOUD (clave Ed25519 PKCS8 DER en base64 correspondiente a verificador/cloud.json). verificador/key.json es la clave pública del piloto local. No desplegar por separado la subcarpeta verificador.
 - **Límites.** La nube usa un único JSON privado para este volumen de prueba. La instancia local solo debe ejecutarse en un equipo de confianza. Falta gestión real de operadores, revocaciones, correcciones, recuperación de claves, protección contra abuso y validación institucional. Sin Privy, NFT ni contratos Stellar activos.
 
 ## Pruebas
 
-13 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.
+14 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.
+
+## Investigación Stellar
+
+Repositorio público con código y ejemplos de prueba. Esta versión compara firmas Ed25519 fuera de cadena. No hay transacciones en Stellar ni contrato Soroban desplegado. El piloto permite probar el flujo de emisores y consumidores antes de evaluar Testnet.

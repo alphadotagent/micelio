@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Micelio · Alpha Docere",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Piloto con datos ficticios. Authorize admite una clave Bearer sin el prefijo. Trama usa su propia clave solo desde servidor. Administración confirma y emite. Para verificar usa el enlace completo en proof. No uses datos reales. Las pruebas de escritura persisten."
   },
   "servers": [
@@ -981,6 +981,173 @@
                     "example": "Realizó un taller de prototipos"
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests": {
+      "get": {
+        "tags": [
+          "Integraciones"
+        ],
+        "summary": "Mis solicitudes y enlaces emitidos",
+        "description": "Clave del servidor Trama o Legacy. ref identifica al participante dentro de una actividad y fecha. Legacy requiere role. El equipo confirma y emite en Micelio.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solo solicitudes del consumidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string"
+                      },
+                      "group": {
+                        "type": "string"
+                      },
+                      "work": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "link": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Clave de integración requerida"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Integraciones"
+        ],
+        "summary": "Solicitar participación sin emitir",
+        "description": "Clave del servidor Trama o Legacy. ref identifica al participante dentro de una actividad y fecha. Legacy requiere role. El equipo confirma y emite en Micelio.",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solo solicitudes del consumidor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string"
+                      },
+                      "group": {
+                        "type": "string"
+                      },
+                      "work": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "link": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "403": {
+            "description": "Clave de integración requerida"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "group": {
+                    "type": "string"
+                  },
+                  "work": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ref",
+                  "title",
+                  "date",
+                  "name"
+                ]
               }
             }
           }
