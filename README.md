@@ -15,7 +15,7 @@ Para verificar, abre el QR o enlace en el dominio oficial. Compara todos los dat
 
 ## Trama como primer consumidor
 
-Trama y [Alpha Legacy](https://github.com/alphadotagent/alpha-legacy-app) consumen GET y POST /api/requests mediante adaptadores del lado servidor. Cada uno solo consulta sus propias solicitudes. El operador revisa, confirma y emite en Micelio. El enlace vuelve al cliente al actualizar. El alcance es una participación concreta, sin certificar calidad comercial ni representación institucional. Los formularios públicos nunca reciben secretos. Solo el servidor de Trama enviaría Authorization Bearer con MICELIO_TRAMA mediante HTTPS. En Swagger se pega la clave sin prefijo. Nunca compartir la de administración con otros servicios. Cada llamada de escritura modifica el piloto. Los identificadores de ejemplo se sustituyen por los devueltos al crear recursos.
+Trama consume /api/requests. [Alpha Legacy](https://github.com/alphadotagent/alpha-legacy-app) utiliza /api/legacy para la revisión interna. Cada uno solo consulta sus propias solicitudes. El operador revisa, confirma y emite en Micelio. El enlace vuelve al cliente al actualizar. El alcance es una participación concreta, sin certificar calidad comercial ni representación institucional. Los formularios públicos nunca reciben secretos. Solo el servidor de Trama enviaría Authorization Bearer con MICELIO_TRAMA mediante HTTPS. En Swagger se pega la clave sin prefijo. Nunca compartir la de administración con otros servicios. Cada llamada de escritura modifica el piloto. Los identificadores de ejemplo se sustituyen por los devueltos al crear recursos.
 
 | Operación bajo /api | Permisos | Resultado |
 |---|---|---|
@@ -40,8 +40,12 @@ La solicitud combina actividad y participación. La referencia, fecha y título 
 
 ## Pruebas
 
-14 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.
+16 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.
 
 ## Investigación Stellar
 
 Repositorio público con código y ejemplos de prueba. Esta versión compara firmas Ed25519 fuera de cadena. No hay transacciones en Stellar ni contrato Soroban desplegado. El piloto permite probar el flujo de emisores y consumidores antes de evaluar Testnet.
+
+## Revisión interna de Legacy
+
+GET /api/legacy y POST /api/legacy usan el secreto dedicado LEGACY_REVIEW en ambos servidores. Acciones create, edit, confirm, issue y sent. Solo opera sobre participaciones de Legacy. En modificaciones enviar title, date, ref y version tomada de internal.version. La revisión requiere reviewer y basis. La emisión requiere approved=true y participación confirmada. El registro manual de envío requiere channel (WhatsApp, Correo u Otro). Al cambiar la versión hay que actualizar la ficha. No usar esa credencial en Swagger ni en el navegador. El endpoint general /api/requests mantiene los permisos de ingreso y lectura por integración.

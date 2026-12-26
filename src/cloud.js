@@ -1,3 +1,4 @@
+import {legacy} from './legacy.js'
 import {submissions} from './requests.js'
 import {readFileSync} from 'node:fs'
 import {get,put,head,BlobNotFoundError} from '@vercel/blob'
@@ -31,9 +32,9 @@ export function route(endpoint){
  const auth=k=>!!process.env[k]?.trim()&&token==='Bearer '+process.env[k].trim()
  const admin=auth('MICELIO_ADMIN'),integration=auth('MICELIO_TRAMA')
  const source=integration?'trama':auth('MICELIO_LEGACY')?'legacy':null
- const read=req.method==='GET'&&['events','requests'].includes(endpoint)
+ const read=req.method==='GET'&&['events','requests','legacy'].includes(endpoint)
  if(!read&&req.method!=='POST')return fail(405,'Método no permitido')
- if(endpoint==='requests'){if(!source)return fail(403,'Usa una clave de integración')}else if(endpoint!=='verify'){
+ if(endpoint==='legacy'){if(!auth('LEGACY_REVIEW'))return fail(403,'Acceso interno requerido')}else if(endpoint==='requests'){if(!source)return fail(403,'Usa una clave de integración')}else if(endpoint!=='verify'){
   if(!admin&&!integration)return fail(401,'Clave incorrecta o ausente')
   if(!admin&&(read||!['events','participants'].includes(endpoint)))return fail(403,'Operación reservada a administración')
  }
@@ -46,10 +47,11 @@ export function route(endpoint){
  }
  const store=await open()
  const app=registry(store,signer(key))
- if(read&&endpoint!=='requests')return res.json(app.list())
+ if(read&&endpoint==='events')return res.json(app.list())
  let result,proof
  try{
- if(endpoint==='requests')result=submissions(app,store,source,read?null:b)
+ if(endpoint==='legacy')result=legacy(app,store,read?null:b)
+ else if(endpoint==='requests')result=submissions(app,store,source,read?null:b)
  else if(endpoint==='events'){
   const event=app.create(b)
   event.origin=admin?'admin':'trama'
