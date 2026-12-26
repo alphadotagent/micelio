@@ -1,3 +1,4 @@
+import {manage,panelData,allowed} from './portfolio.js'
 import {randomBytes,randomUUID,createHash} from 'node:crypto'
 import {legacy} from './legacy.js'
 const digest=s=>createHash('sha256').update(s).digest('hex')
@@ -39,11 +40,11 @@ export function workspace(app,store,accounts,access,b){
  if(!operator)throw Error('Acceso inválido o desactivado.')
  const actor=operator.id,now=new Date().toISOString()
  const events=()=>app.list().filter(e=>e.integration==='legacy')
- let issuedKey,invitation
+ let issuedKey,invitation,profileToken
  if(b&&b.action!=='print'){
   const action=b.action||'create'
   if(!admin&&!['create','event','import','edit','sent'].includes(action))throw Error('Solo administración puede realizar esta acción.')
-  if(action==='team'){
+  if(['showEvent','openProfile','closeProfile','relink','badge'].includes(action)){profileToken=manage(store,b)}else if(action==='team'){
    const name=label(b.name,60)
    if(staff.some(u=>!u.disabled&&u.name.toLowerCase()===name.toLowerCase()))throw Error('Ese nombre ya existe.')
    issuedKey=secret()
@@ -71,7 +72,7 @@ export function workspace(app,store,accounts,access,b){
     if(!p.attended)throw Error('La participación aún está pendiente.')
     const reason=label(b.reason,150)
     if(p.proof)(p.withdrawn??=[]).push({folio:record(p.proof).folio,reason,at:now,actor,review:p.invite?.decision?p.invite:null})
-    delete p.proof;p.attended=false
+    manage(store,{action:'closeProfile',personKey:p.internal.personKey||p.id});delete p.badge;delete p.proof;p.attended=false
     for(const k of ['approved','sent','channel','checked','reviewer','basis'])delete p.internal[k]
     delete p.invite
    }else if(action==='invite'){
@@ -93,8 +94,8 @@ export function workspace(app,store,accounts,access,b){
   const e=calendar.find(e=>e.title===x.title&&e.date===x.date)
   const p=e.people.find(p=>p.ref===x.ref)
   const {hash,...response}=p.invite||{}
-  return {...x,event:e.id,personKey:p.internal?.personKey||p.id,response,withdrawn:p.withdrawn||[]}
+  return {...x,badge:p.badge,eligible:allowed(e),event:e.id,personKey:p.internal?.personKey||p.id,response,withdrawn:p.withdrawn||[]}
  })
- return {people,events:calendar.map(({id,title,date,space,place})=>({id,title,date,space,place})),admin,operator:operator.name,
+ return {people,profileToken,...(admin?panelData(store):{}),events:calendar.map(e=>({id:e.id,title:e.title,date:e.date,space:e.space,place:e.place,listed:e.listed,eligible:allowed(e)})),admin,operator:operator.name,
  staff:admin?accounts.list().map(({id,name,disabled})=>({id,name,disabled})):[],issuedKey,invitation}
 }

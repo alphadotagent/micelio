@@ -1,3 +1,4 @@
+import {visit} from './portfolio.js'
 import {workspace,status,guest} from './workspace.js'
 import {legacy} from './legacy.js'
 import {submissions} from './requests.js'
@@ -52,7 +53,10 @@ export function route(endpoint){
  if(read&&endpoint==='events')return res.json(app.list())
  let result,proof
  try{
- if(endpoint==='legacy'&&req.headers['x-guest'])result=guest(store,req.headers['x-guest'],b)
+ if(endpoint==='legacy'&&req.headers['x-portfolio']==='1'){
+  result={portfolioVersion:1,...visit(store,b)}
+  if(b.action==='view')result.qr=await QR.toDataURL('https://alpha-legacy-app.vercel.app/perfil.html#'+b.token,{width:400})
+ }else if(endpoint==='legacy'&&req.headers['x-guest'])result=guest(store,req.headers['x-guest'],b)
  else if(endpoint==='legacy'&&req.headers['x-operator']){
   const accounts=await open('pilot/operators-v1.json')
   result=workspace(app,store,accounts,req.headers['x-operator'],read?null:b)
