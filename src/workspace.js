@@ -1,3 +1,4 @@
+import {directory,changeDirectory,projectDirectory} from './directory.js'
 import {manage,panelData,allowed} from './portfolio.js'
 import {randomBytes,randomUUID,createHash} from 'node:crypto'
 import {legacy} from './legacy.js'
@@ -35,7 +36,8 @@ export function guest(store,token,b){
 }
 export function workspace(app,store,accounts,access,b){
  const admin=access==='admin'
- const staff=accounts.list()
+ const d=directory(accounts),badges=d.medals.filter(x=>!x.archived).map(x=>x.name)
+ const staff=accounts.list().filter(x=>x.id!==d.id)
  const operator=admin?{id:'admin',name:'Administración'}:staff.find(u=>!u.disabled&&u.hash===digest(access))
  if(!operator)throw Error('Acceso inválido o desactivado.')
  const actor=operator.id,now=new Date().toISOString()
@@ -44,7 +46,8 @@ export function workspace(app,store,accounts,access,b){
  if(b&&b.action!=='print'){
   const action=b.action||'create'
   if(!admin&&!['create','event','import','edit','sent'].includes(action))throw Error('Solo administración puede realizar esta acción.')
-  if(['showEvent','openProfile','closeProfile','relink','badge'].includes(action)){profileToken=manage(store,b)}else if(action==='team'){
+  if(action==='directory')changeDirectory(accounts,d,events(),b)
+  else if(['showEvent','openProfile','closeProfile','relink','badge'].includes(action)){profileToken=manage(store,b,badges)}else if(action==='team'){
    const name=label(b.name,60)
    if(staff.some(u=>!u.disabled&&u.name.toLowerCase()===name.toLowerCase()))throw Error('Ese nombre ya existe.')
    issuedKey=secret()
@@ -96,6 +99,6 @@ export function workspace(app,store,accounts,access,b){
   const {hash,...response}=p.invite||{}
   return {...x,badge:p.badge,eligible:allowed(e),event:e.id,personKey:p.internal?.personKey||p.id,response,withdrawn:p.withdrawn||[]}
  })
- return {people,profileToken,...(admin?panelData(store):{}),events:calendar.map(e=>({id:e.id,title:e.title,date:e.date,space:e.space,place:e.place,listed:e.listed,eligible:allowed(e)})),admin,operator:operator.name,
- staff:admin?accounts.list().map(({id,name,disabled})=>({id,name,disabled})):[],issuedKey,invitation}
+ return {people,directory:projectDirectory(d,admin),profileToken,...(admin?{...panelData(store),badges:d.medals.filter(x=>!x.archived).map(x=>x.name)}:{}),events:calendar.map(e=>({id:e.id,title:e.title,date:e.date,space:e.space,place:e.place,listed:e.listed,eligible:allowed(e)})),admin,operator:operator.name,
+ staff:admin?accounts.list().filter(x=>x.id!==d.id).map(({id,name,disabled})=>({id,name,disabled})):[],issuedKey,invitation}
 }

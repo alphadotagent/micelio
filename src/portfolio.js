@@ -2,7 +2,7 @@ import {randomBytes,randomUUID,createHash} from 'node:crypto'
 const token=()=>randomBytes(32).toString('base64url')
 const hash=s=>createHash('sha256').update(s).digest('hex')
 const key=p=>p.internal?.personKey||p.id
-const badges=['Robótica','Liderazgo','Innovación','Vinculación','Mediación','Comunicación','Apoyo técnico']
+
 const simulation=e=>/simulaci[oó]n|\bdemo\b|ensayo|ejemplo/i.test(e.title)
 const now=()=>new Date().toISOString()
 function context(store){
@@ -18,10 +18,10 @@ function eligible(rows,id){
 }
 export function panelData(store){
  const {profiles}=context(store)
- return {badges,profiles:profiles.map(({profile:f})=>({personKey:f.id,active:!!f.publicId,selected:f.selected?.length||0,until:f.until}))}
+ return {profiles:profiles.map(({profile:f})=>({personKey:f.id,active:!!f.publicId,selected:f.selected?.length||0,until:f.until}))}
 }
 export function allowed(e){return !simulation(e)}
-export function manage(store,b){
+export function manage(store,b,badges=[]){
  const {events,rows,profiles}=context(store)
  const e=events.find(e=>e.id===b.event)
  const close=id=>{
