@@ -5,6 +5,8 @@
 
 [Administración](https://micelio-alpha-docere.vercel.app/admin) · [Verificador](https://micelio-alpha-docere.vercel.app/) · [Swagger UI](https://micelio-alpha-docere.vercel.app/swagger) · [OpenAPI](public/openapi.json)
 
+[Piloto Instawards y resultados](docs/PILOTO.md) · [Decisiones y fuentes](docs/DECISIONES-PILOTO.md)
+
 ## Primera prueba
 
 Solo datos ficticios. Abre Administración con la clave privada del piloto. Selecciona Jornada de innovación o crea una actividad, indica tipo de espacio, anfitrión y fecha. Agrega participantes, institución de origen, delegación, rol y aporte. Confirma individualmente solo después de revisar. Descarga el diploma desde Imprimir → Guardar PDF. La medalla es otra presentación de la misma participación. La constancia de actividad registra lo que realizó el equipo sin incluir la nómina.
