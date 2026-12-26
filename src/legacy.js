@@ -24,11 +24,12 @@ export function legacy(app,store,b){
   const previous=p.internal
   if(action!=='create'&&(previous?.version||0)!==b.version)throw Error('La ficha cambió. Actualiza antes de continuar.')
   const info=previous||{version:0}
+  if(b.actor)info.actor=b.actor
   const now=new Date().toISOString()
   switch(action){
    case 'create':
     if(previous||p.attended)break
-    Object.assign(info,contact(b),{created:now})
+    Object.assign(info,contact(b),{created:now,personKey:b.personKey||p.id})
     break
    case 'edit':
     Object.assign(info,contact(b))
@@ -42,12 +43,12 @@ export function legacy(app,store,b){
     if(p.attended)throw Error('Ya confirmada.')
     info.reviewer=clean(b.reviewer,70,true)
     info.basis=clean(b.basis,150,true)
-    info.checked=now
+    info.checked=now;info.checkedBy=b.actor
     break
    case 'issue':
     if(!p.attended||b.approved!==true)throw Error('Confirma la asistencia y la autorización.')
     if(p.proof)break
-    info.approved=now
+    info.approved=now;info.issuedBy=b.actor
     break
    case 'sent':
     if(!p.proof||!['WhatsApp','Correo','Otro'].includes(b.channel))throw Error('Se requiere emisión y canal.')

@@ -4,7 +4,7 @@
 </style><main><small>MICELIO / ALPHA DOCERE</small><h1>Verifica una constancia</h1>
 <section id=result aria-live=polite>Escanea el QR o pega el enlace completo del diploma.</section>
 <form><textarea required aria-label="Enlace del diploma" placeholder="Enlace o código firmado" rows=3></textarea><button>Comprobar firma</button></form>
-<p><a href="/admin" style="display:inline-block">Administración</a> <a href="/swagger" style="display:inline-block">Swagger · API</a></p><footer>Piloto experimental. Compara todos los campos con el documento presentado. Una firma válida acredita el origen y la integridad de los datos. No confirma por sí sola la asistencia, la representación institucional ni la vigencia actual. No hay consulta de revocaciones. El folio solo no permite buscar personas.</footer>
+<p><a href="/admin" style="display:inline-block">Administración</a> <a href="/swagger" style="display:inline-block">Swagger · API</a></p><footer>Piloto experimental. Compara todos los campos con el documento presentado. Una firma válida acredita el origen y la integridad de los datos. No confirma por sí sola la asistencia, la representación institucional ni la vigencia actual. El estado se consulta con el folio. Si no está disponible, pide confirmación al emisor. El folio solo no permite buscar personas.</footer>
 <script type=module>
 import {verify} from './check.mjs'
 const result=document.querySelector('section'),form=document.querySelector('form')
@@ -15,7 +15,10 @@ async function show(input){
  try{
  const r=await verify(token,await (await fetch('./cloud.json',{cache:'no-store'})).json())||await verify(token,await (await fetch('./key.json',{cache:'no-store'})).json())
  if(!r){result.textContent='No verificado · Firma inválida o código incompleto.';result.style.borderColor='firebrick';return}
- result.style.borderColor='#187255';result.textContent='Firma válida · Piloto Micelio'
+ let state='desconocida'
+ try{const response=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folio:r.folio})});if(response.ok)state=(await response.json()).status}catch{}
+ if(state==='revocada'){result.style.borderColor='firebrick';result.textContent='Constancia revocada · No presentar como vigente.';return}
+ result.style.borderColor=state==='vigente'?'#187255':'#996321';result.textContent=state==='vigente'?'Firma válida · Constancia vigente':'Firma válida · Vigencia sin comprobar'
  const title=document.createElement('h2');title.textContent=r.kind==='activity'?'Constancia de actividad':r.name;result.append(title)
  const list=document.createElement('dl')
  for(const [k,v] of Object.entries({Actividad:r.event,Fecha:r.date,Espacio:r.space,Lugar:r.place,Rol:r.role,[r.kind==='activity'?'Acción':'Aporte']:r.work,Emisor:r.issuer,Emisión:r.issued,Folio:r.folio})){

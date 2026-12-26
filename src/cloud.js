@@ -1,3 +1,4 @@
+import {workspace,status,guest} from './workspace.js'
 import {legacy} from './legacy.js'
 import {submissions} from './requests.js'
 import {readFileSync} from 'node:fs'
@@ -8,8 +9,7 @@ import {createPrivateKey,createPublicKey} from 'node:crypto'
 import {verify} from '../verificador/check.mjs'
 import QR from 'qrcode'
 const url='https://micelio-alpha-docere.vercel.app/'
-const path='pilot/events-v1.json'
-async function open(){
+async function open(path='pilot/events-v1.json'){
  const current=await head(path).catch(e=>{if(e instanceof BlobNotFoundError)return null;throw e})
  const blob=await get(path,{access:'private',useCache:false})
  if(!!current!==!!blob||current&&!current.etag)throw Error('Inconsistent storage')
@@ -38,19 +38,31 @@ export function route(endpoint){
   if(!admin&&!integration)return fail(401,'Clave incorrecta o ausente')
   if(!admin&&(read||!['events','participants'].includes(endpoint)))return fail(403,'Operación reservada a administración')
  }
- if(!read&&(!req.headers['content-type']?.startsWith('application/json')||JSON.stringify(b).length>8192))return fail(400,'Envía un JSON de hasta 8192 caracteres')
+ if(!read&&(!req.headers['content-type']?.startsWith('application/json')||JSON.stringify(b).length>(endpoint==='legacy'?130000:8192)))return fail(400,'Envía un JSON de hasta 8192 caracteres')
  const key=createPrivateKey({key:Buffer.from(process.env.MICELIO_CLOUD.trim(),'base64'),format:'der',type:'pkcs8'})
  if(endpoint==='verify'){
+  if(typeof b.folio==='string')return res.json({status:status(await open(),b.folio)})
   let record
   try{record=await verify(String(b.proof||'').split('#').at(-1),createPublicKey(key).export({format:'jwk'}))||await verify(String(b.proof||'').split('#').at(-1),JSON.parse(readFileSync('verificador/key.json','utf8')))}catch{}
-  return res.json({valid:!!record,record:record||null})
+  const state=record?status(await open(),record.folio):'desconocida'
+  return res.json({valid:!!record&&state!=='revocada',signatureValid:!!record,status:state,record:record||null})
  }
  const store=await open()
  const app=registry(store,signer(key))
  if(read&&endpoint==='events')return res.json(app.list())
  let result,proof
  try{
- if(endpoint==='legacy')result=legacy(app,store,read?null:b)
+ if(endpoint==='legacy'&&req.headers['x-guest'])result=guest(store,req.headers['x-guest'],b)
+ else if(endpoint==='legacy'&&req.headers['x-operator']){
+  const accounts=await open('pilot/operators-v1.json')
+  result=workspace(app,store,accounts,req.headers['x-operator'],read?null:b)
+  if(b.action==='issue'||b.action==='print'){
+   const row=result.people.find(x=>x.title===b.title&&x.date===b.date&&x.ref===b.ref)
+   if(row?.link)result.qr=await QR.toDataURL(row.link,{width:700,errorCorrectionLevel:'M'})
+  }
+  await accounts.commit()
+ }
+ else if(endpoint==='legacy')result=legacy(app,store,read?null:b)
  else if(endpoint==='requests')result=submissions(app,store,source,read?null:b)
  else if(endpoint==='events'){
   const event=app.create(b)

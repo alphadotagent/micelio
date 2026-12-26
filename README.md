@@ -11,7 +11,7 @@
 
 Solo datos ficticios. Abre Administración con la clave privada del piloto. Selecciona Jornada de innovación o crea una actividad, indica tipo de espacio, anfitrión y fecha. Agrega participantes, institución de origen, delegación, rol y aporte. Confirma individualmente solo después de revisar. Descarga el diploma desde Imprimir → Guardar PDF. La medalla es otra presentación de la misma participación. La constancia de actividad registra lo que realizó el equipo sin incluir la nómina.
 
-Para verificar, abre el QR o enlace en el dominio oficial. Compara todos los datos con el PDF. Se firma la declaración y no el archivo PDF. El enlace contiene información legible codificada en su fragmento. Cualquiera con una copia puede consultarla. La vista pública procesa el fragmento en el navegador y descarga únicamente las claves públicas. El endpoint de verificación sí recibe el contenido si la aplicación se lo envía. No hay búsqueda por nombre ni folio. El resultado no demuestra identidad física, vigencia o representación de un tercero.
+Para verificar, abre el QR o enlace en el dominio oficial. Compara todos los datos con el PDF. Se firma la declaración y no el archivo PDF. El enlace contiene información legible codificada en su fragmento. Cualquiera con una copia puede consultarla. La vista pública procesa el fragmento en el navegador y descarga las claves públicas y envía el folio para consultar el estado. El endpoint de verificación sí recibe el contenido si la aplicación se lo envía. No hay búsqueda por nombre ni folio. El resultado no demuestra identidad física, vigencia o representación de un tercero.
 
 ## Trama como primer consumidor
 
@@ -40,7 +40,7 @@ La solicitud combina actividad y participación. La referencia, fecha y título 
 
 ## Pruebas
 
-16 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.
+18 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.
 
 ## Investigación Stellar
 
@@ -49,3 +49,9 @@ Repositorio público con código y ejemplos de prueba. Esta versión compara fir
 ## Revisión interna de Legacy
 
 GET /api/legacy y POST /api/legacy usan el secreto dedicado LEGACY_REVIEW en ambos servidores. Acciones create, edit, confirm, issue y sent. Solo opera sobre participaciones de Legacy. En modificaciones enviar title, date, ref y version tomada de internal.version. La revisión requiere reviewer y basis. La emisión requiere approved=true y participación confirmada. El registro manual de envío requiere channel (WhatsApp, Correo u Otro). Al cambiar la versión hay que actualizar la ficha. No usar esa credencial en Swagger ni en el navegador. El endpoint general /api/requests mantiene los permisos de ingreso y lectura por integración.
+
+## Piloto interno actualizado
+
+[Guía del equipo](https://github.com/alphadotagent/alpha-legacy-app/blob/main/PILOTO-INTERNO.md). La ruta privada de Legacy distingue administración, operadores y respuestas por enlace. Los registros de operadores se mantienen en un archivo privado separado. Se agregaron eventos, importación, asociación explícita de trayectorias, retiro y nueva emisión, impresión y corroboración personal. La representación institucional verificada sigue pendiente.
+
+POST /api/verify admite proof o folio. Con folio solo devuelve status (vigente, revocada o desconocida). Con proof devuelve signatureValid, status, valid y record. Exigir signatureValid y estado vigente antes de aceptar un registro de nube. valid por compatibilidad también puede ser verdadero para una firma sin estado conocido. El enlace público distingue ambos estados. Sin conexión al registro no asumir vigencia.
