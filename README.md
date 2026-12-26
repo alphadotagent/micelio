@@ -1,0 +1,41 @@
+# Micelio · Alpha Docere
+**Piloto 0.1 · Memoria de actividades y diplomas verificables**
+
+[Manifiesto](MANIFIESTO.md) · [Benchmark](docs/BENCHMARK.md) · [Ruta](docs/RUTA.md) · [Autoridad y entidades](docs/ENTIDADES.md)
+
+[Administración](https://micelio-alpha-docere.vercel.app/admin) · [Verificador](https://micelio-alpha-docere.vercel.app/) · [Swagger UI](https://micelio-alpha-docere.vercel.app/swagger) · [OpenAPI](public/openapi.json)
+
+## Primera prueba
+
+Solo datos ficticios. Abre Administración con la clave privada del piloto. Selecciona Jornada de innovación o crea una actividad, indica tipo de espacio, anfitrión y fecha. Agrega participantes, institución de origen, delegación, rol y aporte. Confirma individualmente solo después de revisar. Descarga el diploma desde Imprimir → Guardar PDF. La medalla es otra presentación de la misma participación. La constancia de actividad registra lo que realizó el equipo sin incluir la nómina.
+
+Para verificar, abre el QR o enlace en el dominio oficial. Compara todos los datos con el PDF. Se firma la declaración y no el archivo PDF. El enlace contiene información legible codificada en su fragmento. Cualquiera con una copia puede consultarla. La vista pública procesa el fragmento en el navegador y descarga únicamente las claves públicas. El endpoint de verificación sí recibe el contenido si la aplicación se lo envía. No hay búsqueda por nombre ni folio. El resultado no demuestra identidad física, vigencia o representación de un tercero.
+
+## Trama como primer consumidor
+
+Trama y Legacy siguen sin modificaciones. Los formularios públicos nunca reciben secretos. Solo el servidor de Trama enviaría Authorization Bearer con MICELIO_TRAMA mediante HTTPS. En Swagger se pega la clave sin prefijo. Nunca compartir la de administración con otros servicios. Cada llamada de escritura modifica el piloto. Los identificadores de ejemplo se sustituyen por los devueltos al crear recursos.
+
+| Operación bajo /api | Permisos | Resultado |
+|---|---|---|
+| POST /events | Integración o equipo | ID de evento privado |
+| POST /participants | Integración en sus eventos o equipo | ID de participación |
+| GET /events | Equipo | Historial privado con listas |
+| POST /confirm | Equipo | Confirma una participación |
+| POST /diplomas | Equipo | Registro firmado, enlace y QR para participación confirmada |
+| POST /activities | Equipo | Constancia de actividad sin nómina |
+| POST /verify | Público | Firma válida y datos o valid=false |
+
+La integración inicial es de ingreso. Antes de agregar clientes separar sus credenciales, ámbitos, cuotas e identificadores idempotentes. No reintentar altas a ciegas. Si hay conflicto revisar el estado antes de reenviar.
+
+## Diseño y reproducción
+
+- **Responsabilidad única.** src/core.js gestiona eventos y participación. sign.js firma, store.js persiste localmente, cloud.js adapta HTTP y Blob. verificador/check.mjs comprueba la firma con Web Crypto.
+- **Extensión y sustitución.** registry recibe almacén, emisor y reloj. Los adaptadores comparten get, list y save. En nube se abre una instantánea por solicitud y se confirma con control de versión.
+- **Interfaces pequeñas e inversión de dependencias.** El núcleo depende de capacidades inyectadas. El verificador funciona sin acceso de escritura ni clave privada. La política de entidades se prueba aparte.
+- **Entornos independientes.** Node 24, npm ci y npm test. El entorno local usa npm start con archivo SQLite y clave local originales en private/. Un clon no puede emitir como el piloto. Para un emisor nuevo se requiere su propia pareja de claves, dominio verificador y configuración de enlaces. Fijar primero ese dominio en los adaptadores. Nunca sobrescribir claves públicas que respalden diplomas existentes.
+- **Vercel.** Ejecutar node build.mjs desde la raíz. Publica solo public/ y funciones api/. Usar Blob privado con BLOB_READ_WRITE_TOKEN y variables sensibles MICELIO_ADMIN, MICELIO_TRAMA y MICELIO_CLOUD (clave Ed25519 PKCS8 DER en base64 correspondiente a verificador/cloud.json). verificador/key.json es la clave pública del piloto local. No desplegar por separado la subcarpeta verificador.
+- **Límites.** La nube usa un único JSON privado para este volumen de prueba. La instancia local solo debe ejecutarse en un equipo de confianza. Falta gestión real de operadores, revocaciones, correcciones, recuperación de claves, protección contra abuso y validación institucional. Sin Privy, NFT ni contratos Stellar activos.
+
+## Pruebas
+
+13 pruebas del núcleo y mandatos. Piloto en producción probado con un evento y una facilitadora ficticios. Se comprobaron los permisos por perfil, la emisión condicionada, el QR mediante su enlace, las dos claves públicas, la interfaz móvil y las siete operaciones en Swagger. Pendiente prueba del QR impreso en terreno.

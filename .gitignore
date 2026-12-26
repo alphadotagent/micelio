@@ -1,0 +1,14 @@
+private/
+node_modules/
+.vercel/
+.env*
+*.sqlite*
+*.pem
+*.log
+public/admin.html
+public/swagger-ui*
+public/LICENSE
+public/index.html
+public/key.json
+public/cloud.json
+public/check.mjs

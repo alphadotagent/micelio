@@ -1,0 +1,13 @@
+private/
+.env*
+node_modules/
+verificador/.vercel/
+verificador/.env*
+.git/
+lab/
+docs/
+*.pem
+*.sqlite*
+*.key
+src/server.js
+src/store.js

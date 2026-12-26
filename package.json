@@ -1,0 +1,1 @@
+{"name":"micelio","version":"0.1.0","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"test":"node --test lab/*.test.js","start":"node src/server.js"},"dependencies":{"@vercel/blob":"^3.0.0","qrcode":"^1.5.4","swagger-ui-dist":"^5.36.0"}}
