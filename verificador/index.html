@@ -19,7 +19,7 @@ header{padding:64px 0;gap:6%}.intro{flex:1;min-width:0}small{font-weight:700;let
 <div class="step"><span class="num">02</span><h3>Confirma y emite</h3><p>El equipo revisa la asistencia y confirma la participación. Luego emite el diploma y comparte el PDF o su enlace privado. Las simulaciones quedan fuera de la emisión.</p><a href="/?guia&prueba">Ver pauta de prueba ↓</a></div>
 <div class="step"><span class="num">03</span><h3>Comparte y verifica</h3><p>Si recibes una constancia, compárala con el resultado del verificador. Comprueba nombre, actividad, fecha y aporte. Cualquiera con el enlace puede leerlos.</p><a href="/?verificar">Ir al verificador ↑</a></div>
 </div></article>
-<article><small>Guía de uso</small><h2>Antes de empezar</h2>
+<div id="pilot" class="testnet"></div><article><small>Guía de uso</small><h2>Antes de empezar</h2>
 <details id="practice"><summary>¿Cómo hacemos la primera prueba?</summary><div class="guide"><ol><li>En Administración, elige «Crear evento» y marca «Simulación sin emisión de constancias». Usa una fecha de hoy o anterior y datos ficticios.</li><li>Agrega un participante con el rol de tallerista. Guarda, vuelve a abrir el evento y revisa su aporte. La simulación debe impedir la emisión.</li><li>Para una participación real, solicita permiso, crea un evento real y registra únicamente lo necesario. Confirma la asistencia antes de emitir.</li><li>Abre el enlace en otro navegador. Compara los datos y busca «Firma válida · Constancia vigente».</li></ol></div></details>
 <details><summary>¿Qué significa el resultado?</summary><p>«Vigente» indica que la firma coincide y el folio está activo. Si aparece «En revisión», «Revocada» o «Vigencia sin comprobar», consulta al emisor antes de aceptarla. Si la firma es inválida, pide el enlace original completo.</p></details>
 <details><summary>¿Cómo solicito una corrección?</summary><p>Contacta al equipo que te entregó el diploma por el mismo canal. Indica el folio y el dato que quieres corregir. Evita difundir el enlace en redes sociales.</p></details>
@@ -56,6 +56,7 @@ async function show(input){
 form.onsubmit=e=>{e.preventDefault();show(form.querySelector('textarea').value)}
 function read(){if(location.hash){const s=location.hash;history.replaceState(null,'',location.pathname);show(s)}}
 window.onhashchange=read;read()
+import('/pilot.js').then(m=>m.pilotPanel(document.getElementById('pilot'))).catch(()=>{})
 const query=new URLSearchParams(location.search)
 if(query.has('guia')){
  const here=document.getElementById(query.has('prueba')?'practice':'guide')

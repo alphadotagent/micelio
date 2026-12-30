@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Micelio · Hito de Trama</title>
+<style>*{box-sizing:border-box}body{background:#f5f5ed;color:#103d32;font:16px/1.55 system-ui;margin:0}main{width:min(92%,680px);margin:6vh auto}article{padding:clamp(20px,5vw,40px);background:white;border-radius:24px;margin-top:22px;overflow-wrap:anywhere}h1,h2{font:40px/1.1 Georgia;letter-spacing:-.025em;margin:16px 0}h2{font-size:27px}small{letter-spacing:.08em}a{color:#155746;font-weight:650}a.go{display:inline-block;background:#135641;color:white;padding:11px 17px;border-radius:28px;text-decoration:none;margin:10px 0}strong{background:#edf1e6;padding:12px;border-radius:14px;display:block}strong.ok{background:#d7f6ab}details{margin:20px 0}summary{cursor:pointer;font-weight:600}code{font-size:13px}footer{font-size:14px;padding:16px 0}</style>
+<main><a href="/">Micelio</a>　/　Alpha Docere<article>
+<small>TRAMA　 /　 CONSTANCIA DE DIFUSIÓN</small><h1 id="name">Verificar hito</h1><strong id="status" role="status">Comprobando…</strong>
+<div id="card" hidden><h2 id="title"></h2><time id="date"></time><p id="body"></p><a id="reel" class="go" target="_blank" rel="noreferrer">Ver Reel en Instagram ↗</a>
+<p>Alpha Docere registra esta publicación de Trama. La firma cubre la fecha, el texto, el negocio y el enlace. El archivo de video y la confirmación del negocio quedan fuera de esta constancia.</p>
+<details><summary>Huella e historial de Stellar Testnet</summary><code id="hash"></code><div id="history"></div></details><a id="profile">Volver al perfil en Trama ↗</a></div></article>
+<footer>Red de ensayo · Los registros de Stellar Testnet pueden desaparecer. Consulta siempre el estado actual.</footer></main>
+<script type="module">
+import {verify} from '/check.mjs'
+const el=id=>document.getElementById(id)
+try{
+ const q=new URLSearchParams(location.search)
+ const ref=q.get('ref'),reel=q.get('reel')
+ const r=await fetch('/api/hitos?'+new URLSearchParams({ref,reel}))
+ if(!r.ok)throw Error()
+ const d=await r.json(),signed=await verify(d.proof,await (await fetch('/cloud.json',{cache:'no-store'})).json())
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d.proof))),b=>b.toString(16).padStart(2,'0')).join('')
+ if(!signed||signed.kind!=='reel'||signed.source.ref!==ref||d.digest!==digest)throw Error()
+ const s=signed.source
+ if(new URL(s.url).pathname.split('/')[2]!==reel)throw Error()
+ el('name').textContent=s.name
+ el('date').textContent=s.date.split('-').reverse().join(' / ')+' · '+signed.issuer
+ el('title').textContent=s.title;el('body').textContent=s.summary
+ el('hash').textContent=digest;el('reel').href=s.url;el('profile').href='https://alpha-ferias-navidad.vercel.app/?p='+encodeURIComponent(ref)
+ for(const h of d.history.slice().reverse()){
+ const a=document.createElement('a'),p=document.createElement('p')
+ a.href='https://stellar.expert/explorer/testnet/tx/'+h.transactions.at(-1).hash
+ a.textContent='Ver transacción ↗';a.target='_blank';a.rel='noreferrer';p.append('Contrato · '+h.contract+' ',a);el('history').append(p)
+ }
+ el('status').textContent='Firma válida · '+({active:'Huella activa en Stellar Testnet',revoked:'Huella revocada',pending:'Emisión pendiente'}[d.state]||'Estado en red sin comprobar')
+ if(d.state==='active')el('status').className='ok'
+ el('card').hidden=false
+}catch{el('status').textContent='Hito sin verificar. Comprueba si sigue publicado en Trama y vuelve a consultar.'}
+</script></html>
