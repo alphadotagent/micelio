@@ -1,5 +1,6 @@
+import {guard} from '../src/traffic.js'
 import {connect} from '../src/firestore.js'
-import {sourceOf,reviewState,respond,matches,sha,decode} from '../src/reviews.js'
+import {sourceOf,reviewState,respond,matches,sha,decode,transition} from '../src/reviews.js'
 import {probe} from '../src/stellar.js'
 import QR from 'qrcode'
 import {checkFuji} from '../src/fuji.js'
@@ -12,7 +13,8 @@ async function sources(){
  if(!Array.isArray(rows))throw Error()
  return rows
 }
-export default async function handler(req,res){
+export default guard('panel',handler)
+async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  const fail=(n,error)=>res.status(n).json({error})
  const isAdmin=!!process.env.MICELIO_ADMIN?.trim()&&req.headers.authorization==='Bearer '+process.env.MICELIO_ADMIN.trim()
@@ -44,6 +46,10 @@ export default async function handler(req,res){
   }
   if(!['invite','open','reply','cancel'].includes(b.action))return fail(400,'Operación inválida.')
   if(['open','reply'].includes(b.action)&&(!/^[a-f0-9]{64}$/.test(b.id)||!/^[-\w]{43}$/.test(b.token)))return fail(410,'Enlace inválido.')
+  if(['open','reply'].includes(b.action)){
+   const row=(await db.collection('hitos').doc(b.id).get()).data()
+   transition(row,b) // Validar antes de solicitar el directorio. La transacción vuelve a comprobar.
+  }
   const out=await respond(db,b,b.action==='cancel'?[]:await sources())
   if(out.raw)return res.json({url:origin+'/confirmar#'+b.id+'.'+out.raw,until:out.until})
   return res.json(out)

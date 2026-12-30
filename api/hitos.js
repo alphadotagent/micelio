@@ -1,8 +1,10 @@
+import {guard} from '../src/traffic.js'
 import {connect} from '../src/firestore.js'
 import * as network from '../src/stellar.js'
 import {runHit} from '../src/hitos.js'
 let db
-export default async function handler(req,res){
+export default guard('hitos',handler)
+async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('Access-Control-Allow-Origin','https://alpha-ferias-navidad.vercel.app')
  const post=req.method==='POST',secret=process.env.MICELIO_TRAMA?.trim()

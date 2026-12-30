@@ -1,8 +1,10 @@
+import {guard} from '../src/traffic.js'
 import {controller,storage} from '../src/pilot.js'
 import {connect} from '../src/firestore.js'
 import {probe,renew} from '../src/stellar.js'
 let api
-export default async function handler(req,res){
+export default guard('testnet',handler)
+async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store')
  if(!['POST','GET'].includes(req.method))return res.status(405).end()
  const post=req.method==='POST'

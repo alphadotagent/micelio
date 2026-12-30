@@ -1,2 +1,3 @@
+import {guard} from '../src/traffic.js'
 import {route} from '../src/cloud.js'
-export default route('legacy')
+export default guard('legacy',route('legacy'))
