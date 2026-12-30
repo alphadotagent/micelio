@@ -3,7 +3,10 @@
 <main><a href="/">Micelio</a>　/　Alpha Docere<article>
 <small>TRAMA　 /　 CONSTANCIA DE DIFUSIÓN</small><h1 id="name">Verificar hito</h1><strong id="status" role="status">Comprobando…</strong>
 <div id="card" hidden><h2 id="title"></h2><time id="date"></time><p id="body"></p><a id="reel" class="go" target="_blank" rel="noreferrer">Ver Reel en Instagram ↗</a>
-<p>Alpha Docere registra esta publicación de Trama. La firma cubre la fecha, el texto, el negocio y el enlace. El archivo de video y la confirmación del negocio quedan fuera de esta constancia.</p>
+<p id="answer"></p>
+<p>Alpha Docere registra esta publicación de Trama. La firma cubre la fecha, el texto, el negocio y el enlace. La respuesta por enlace se registra por separado. La firma no cubre el archivo del video.</p>
+<style>#share{background:#eef4e8;border-radius:16px;padding:16px}#share button{display:block;background:#103b34;color:white;border:0;padding:12px;width:100%;font:inherit;cursor:pointer;border-radius:14px;margin:8px 0}#share details{margin:12px 0}#share summary{cursor:pointer}</style>
+<div id="share" hidden></div>
 <details><summary>Huella e historial de Stellar Testnet</summary><code id="hash"></code><div id="history"></div></details><a id="profile">Volver al perfil en Trama ↗</a></div></article>
 <footer>Red de ensayo · Los registros de Stellar Testnet pueden desaparecer. Consulta siempre el estado actual.</footer></main>
 <script type="module">
@@ -31,5 +34,18 @@ try{
  el('status').textContent='Firma válida · '+({active:'Huella activa en Stellar Testnet',revoked:'Huella revocada',pending:'Emisión pendiente'}[d.state]||'Estado en red sin comprobar')
  if(d.state==='active')el('status').className='ok'
  el('card').hidden=false
+ el('answer').textContent=d.confirmed?'Confirmación por enlace · El contacto del negocio confirmó esta colaboración.':'Registro de Alpha Docere · Sin confirmación bilateral.'
+ if(d.state==='active'){
+  const share=el('share')
+  share.hidden=false;share.textContent='Preparando tarjeta…'
+  try{
+   const response=await fetch('/api/panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'qr',ref,reel})})
+   if(!response.ok)throw Error()
+   const {png,url}=await response.json()
+   const {shareCard}=await import('/sharing.js')
+   await shareCard(share,{name:s.name,title:s.title,date:s.date,qr:png,url,confirmed:d.confirmed})
+   if(location.hash==='#share')share.scrollIntoView()
+  }catch{share.textContent='No se pudo generar la tarjeta. Recarga para reintentar.'}
+ }
 }catch{el('status').textContent='Hito sin verificar. Comprueba si sigue publicado en Trama y vuelve a consultar.'}
 </script></html>

@@ -1,0 +1,24 @@
+#dashboard{font:15px/1.45 system-ui;margin:28px 0 16px;overflow-wrap:anywhere}
+#dashboard .metrics,#dashboard .filters,#dashboard .issued{display:grid;gap:12px;align-items:center;grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboard .metrics div{background:#e2ece3;border-radius:18px;padding:16px 20px}
+#dashboard .metrics div:first-child{background:#123e34;color:#e3f5cc}
+#dashboard .metrics b{display:block;font:44px Georgia}
+#dashboard .pipes,#dashboard .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dashboard .pipes{margin:14px 0 30px;font-size:13px}
+#dashboard .pipes span,#dashboard .state{background:white;padding:6px 10px;border-radius:10px;display:inline-block;border:1px solid #c4d6cc}
+#dashboard .filters{grid-template-columns:2fr 1fr 1.3fr auto;margin:14px 0}
+#dashboard button,#dashboard select,#dashboard input,#sharing button{font:inherit;padding:10px 12px;border-radius:12px;max-width:100%;min-width:0;margin:0;cursor:pointer}
+#dashboard select,#dashboard input{background:#fff;color:#113c30;border:1px solid #b2cabb}
+#dashboard .issued{grid-template-columns:1.35fr 1fr 1fr;background:#fff;padding:20px;border-radius:18px;margin-bottom:10px}
+#dashboard .over,#dashboard .chain,#dashboard .hint{font-size:13px;color:#44645a;margin:6px 0}
+#dashboard .issued b{font-size:19px}
+#dashboard .response{grid-column:1/-1}
+#dashboard .response:empty{display:none}
+#dashboard .response input{margin:8px 0;width:100%}
+#dashboard .state{background:#e6f4d6}
+#dashboard a{color:#165546;font-weight:650}
+#dashboard #fujiCheck{background:#eee8f7;padding:22px;border-radius:20px}
+#dashboard #fujiCheck p{margin:6px 0}
+#sharing{padding:15px;max-width:640px;margin:auto}
+@media(max-width:740px){#dashboard .metrics,#dashboard .filters{grid-template-columns:1fr 1fr;gap:7px}#dashboard .issued{grid-template-columns:1fr}#dashboard .metrics div{padding:12px;font-size:13px}#dashboard .filters input{grid-column:span 2}#dashboard button{width:auto}#dashboard .metrics b{font-size:36px}}
+@media print{#sharing{display:none!important}}

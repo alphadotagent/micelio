@@ -12,6 +12,21 @@ const projectId='demo-micelio',dataset='lab-'+randomUUID()
 Object.assign(process.env,{MICELIO_STORAGE:'firestore',MICELIO_FIREBASE_PROJECT:projectId,MICELIO_DATASET:dataset,
  LEGACY_REVIEW:randomUUID(),MICELIO_CLOUD:generateKeyPairSync('ed25519').privateKey.export({format:'der',type:'pkcs8'}).toString('base64')})
 const db=connect(),root=namespace(db,dataset)
+test('Dos respuestas simultáneas consumen una sola invitación',async()=>{
+ const {respond,sha}=await import('../src/reviews.js')
+ const id=sha(randomUUID()),doc=db.collection('hitos').doc(id)
+ const source={origin:'Trama',ref:'dicreme',name:'Taller QA',date:'2026-12-29',title:'Taller',summary:'Contenido autorizado',url:'https://instagram.com/p/qa0000/'}
+ const rows=[{id:'dicreme',name:source.name,timeline:[{...source,kind:'Difusión'}]}]
+ await doc.create({proof:Buffer.from(JSON.stringify({source})).toString('base64url')+'.prueba',history:[{}]})
+ const {raw:token}=await respond(db,{action:'invite',version:0,id},rows)
+ const results=await Promise.allSettled(['confirmed','declined'].map(decision=>respond(db,{action:'reply',id,token,decision},rows)))
+ assert.equal(results.filter(r=>r.status==='fulfilled').length,1)
+ await assert.rejects(respond(db,{action:'open',id,token},rows))
+ const records=await doc.collection('decisions').get()
+ assert.equal(records.size,2)
+ assert.ok(!JSON.stringify(records.docs.map(d=>d.data())).includes(token))
+ assert.equal((await doc.get()).data().review.version,2)
+})
 after(async()=>{await db.terminate()})
 const empty={events:[],accounts:[]}
 async function call(body,headers={'x-operator':'admin'},endpoint='legacy'){

@@ -1,0 +1,22 @@
+{
+  "address": "0xeD7203C07bE9034eD86F6C6E23894B2Dd93B2265",
+  "chainId": 43113,
+  "digest": "0x7b6e0451db00ecea4535ae4a4b50ffd3ff4a8ce281fffa4a220d15c5a80458f4",
+  "synthetic": true,
+  "simulation": {
+    "block": 63598535,
+    "rpc": "https://api.avax-test.network/ext/bc/C/rpc",
+    "method": "eth_call",
+    "bytecodeHash": "0x83756f1cbfdeee0b3b468d1b726c71e3ceb95ddfe4d3d5a4a9989cb9a25a3a33",
+    "result": "0x000000000000000000000000000000000000000000000000000000000000a869",
+    "states": [
+      0,
+      1,
+      2
+    ]
+  },
+  "creation": "0x77773c75b8566055579ccc3927adcc315805c6f0f2ece7e8756844bd8390ceac",
+  "contract": "0x566666FA8278a2cbd49D151D2EbE9f39038db57c",
+  "issue": "0xfd84595adcd7222ad0b0429e8496eb81e5354dfd89fc378c694b7449ad7a2faf",
+  "active": true
+}

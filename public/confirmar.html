@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Micelio · Revisar colaboración</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#edf2e9;color:#153f35;font:16px/1.5 system-ui}main{max-width:610px;margin:5vh auto;padding:20px}article{background:white;padding:clamp(20px,5vw,36px);border-radius:24px;overflow-wrap:anywhere}h1,h2{font:36px/1.07 Georgia}h2{font-size:26px}a{color:inherit}button,textarea{font:inherit;width:100%;border:1px solid #b7cbc3;background:white;color:inherit;border-radius:12px;padding:13px;margin:6px 0}button{cursor:pointer}button:first-of-type{color:white;background:#105345}button:disabled{opacity:.5}small{display:block;color:#49675d}#state{background:#e0efd7;padding:14px;border-radius:14px}input{accent-color:#105345}</style>
+<main><b>Micelio　/　Alpha Docere</b><h1>Revisa tu colaboración</h1><article>
+<div id="state" role="status">Comprobando enlace…</div><div hidden id="view"><h2 id="name"></h2><b id="title"></b><p id="summary"></p><a id="item" target="_blank" rel="noreferrer">Abrir publicación en Instagram ↗</a>
+<p>¿Reconoces esta publicación y los datos del hito? Al confirmar, la ficha mostrará «Confirmación por enlace». No se certifica identidad legal.</p>
+<p>Una corrección o un rechazo pausa la consulta pública de esta constancia en Micelio. El Reel, el historial de Trama y la huella previa en Testnet se gestionan por separado.</p>
+<label><input id="agree" type="checkbox"> Represento a este negocio y revisé el contenido.</label>
+<button data-do="confirmed">Confirmar colaboración</button>
+<textarea rows="3" maxlength="450" id="note" aria-label="Corrección privada" placeholder="Para pedir una corrección, indica aquí el cambio. Solo lo verá el equipo."></textarea>
+<button data-do="correction">Pedir corrección</button><button data-do="declined">Rechazar la constancia</button>
+<small>Solo se admite una respuesta. Se guarda tu decisión con fecha y versión. No reenvíes este enlace.</small></div>
+</article></main><script>
+const $=id=>document.getElementById(id)
+const [id,token]=location.hash.slice(1).split('.')
+history.replaceState(null,'',location.pathname)
+async function request(action,decision){
+ const res=await fetch('/api/panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,token,decision,note:decision==='correction'?$('note').value:''})})
+ const out=await res.json()
+ if(!res.ok)throw Error(out.error)
+ return out
+}
+request('open').then(({source:s,until})=>{
+ $('state').textContent='Disponible hasta '+new Date(until).toLocaleString('es-CL')
+ $('name').textContent=s.name;$('title').textContent=s.title+' · '+s.date;$('summary').textContent=s.summary;$('item').href=s.url;$('view').hidden=false
+}).catch(e=>$('state').textContent=e.message)
+const buttons=[...document.querySelectorAll('button')]
+buttons.forEach(b=>b.onclick=async()=>{
+ if(!$('agree').checked)return alert('Confirma que representas al negocio.')
+ if(b.dataset.do==='correction'&&!$('note').value.trim())return $('note').focus()
+ if(!confirm('¿'+b.textContent+' y cerrar el enlace?'))return
+ buttons.forEach(x=>x.disabled=true)
+ try{await request('reply',b.dataset.do);$('view').hidden=true;$('state').textContent='Respuesta registrada. Gracias por revisar este hito.'}
+ catch(e){$('state').textContent=e.message;buttons.forEach(x=>x.disabled=false)}
+ $('state').scrollIntoView()
+})
+</script></html>

@@ -43,9 +43,10 @@ export async function runHit({ref,reel,action,db,network,rows,key}){
  if(!verify(null,Buffer.from(body),createPublicKey(appKey),Buffer.from(sig,'base64url')))fail('Firma desconocida.')
  if(JSON.stringify(JSON.parse(Buffer.from(body,'base64url')).source)!==JSON.stringify(source))fail('El hito cambió. Revisa la versión firmada antes de continuar.')
  const digest=sha(x.proof)
- const store={read:get,change:fn=>change(old=>({...fn(old),proof:old.proof}))}
+ if(x.review?.digest===digest&&['declined','correction'].includes(x.review.state))fail('Constancia retirada o en revisión.',409)
+ const store={read:get,change:fn=>change(old=>({...fn(old),proof:old.proof,...(old.review?{review:old.review}:{})}))}
  const c=controller({store,probe:r=>network.probe(r,digest),renew:cb=>network.renew(cb,digest)})
- const result=v=>({...v,history:v.history.map(r=>({...r,transactions:r.transactions.map(normalizeTx)})),digest,proof:x.proof,source})
+ const result=v=>({...v,history:v.history.map(r=>({...r,transactions:r.transactions.map(normalizeTx)})),digest,proof:x.proof,source,confirmed:x.review?.digest===digest&&x.review?.state==='confirmed'})
  if(action==='renew'){
   if(!x.history.length)fail('Primero debes registrar el hito.')
   return result(await c.replace(x.history.at(-1).contract))
