@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {split,restore} from './firestore-plan.js'
+import {split,restore} from '../src/snapshot.js'
 import {directory} from '../src/directory.js'
 const fixture=()=>{
  const catalog=directory({get:()=>null})

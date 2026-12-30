@@ -6,7 +6,7 @@
 @media print{body{background:white;print-color-adjust:exact}main,.bar{display:none!important}#paper{padding:6mm;min-height:187mm;line-height:1.18}#paper h1,#paper h2{margin:4mm 0}#paper h2{font-size:32px}#paper p{margin:2mm auto}#paper img{width:43mm}}
 </style>
 <main><small>ALPHA DOCERE　/　MICELIO　·　PILOTO LOCAL</small><h1>Memoria de actividades</h1>
-<p id=warning role=alert></p><div id=layout><aside><details id=new><summary>＋ Crear evento</summary><form id=create>Actividad<input name=title required maxlength=90>Fecha<input name=date type=date required>Tipo de espacio<select name=space><option>Universidad</option><option>Colegio</option><option>Hub de innovación</option><option>Centro cultural</option><option>Junta de vecinos</option><option>Feria</option><option>Otro</option></select>Anfitrión o lugar<input name=place maxlength=80><button>Guardar evento</button></form></details><h3>Recorrido histórico</h3><div id=events></div></aside>
+<p id=warning role=alert></p><div id=layout><aside><details id=new><summary>＋ Crear evento</summary><form id=create>Actividad<input name=title required maxlength=90>Fecha<input name=date type=date required>Tipo de espacio<select name=space><option>Universidad</option><option>Colegio</option><option>Hub de innovación</option><option>Centro cultural</option><option>Junta de vecinos</option><option>Feria</option><option>Otro</option></select>Anfitrión o lugar<input name=place maxlength=80><label><input type=checkbox name=simulation style="width:auto"> Simulación sin emisión de constancias</label><button>Guardar evento</button></form></details><h3>Recorrido histórico</h3><div id=events></div></aside>
 <section><div id=info></div><details id=fact hidden><summary>Constancia de la actividad · sin nómina</summary><form id=act>¿Qué hizo Alpha Docere?<input name=work required maxlength=105 placeholder="Ej. Realizó un recreo entretenido de juegos cooperativos."><small>Sin nombres ni datos de estudiantes. El QR comparte esta acción, el evento y las fechas.</small><button>Emitir constancia de prueba</button></form></details><hr><details id=add hidden><summary>＋ Agregar participante</summary>
 <form id=register><div class=pair><label>Nombre para el diploma<input name=name required maxlength=70></label><label>Rol<input name=role value="Participante" required maxlength=42></label></div>
 <div class=pair><label>Institución de origen · interna<input name=organization maxlength=70></label><label>Delegación o generación · interna<input name=group maxlength=60></label></div>
@@ -22,7 +22,8 @@ async function api(data){
 }
 function show(id){
  current=all.find(e=>e.id===id)||all[0]
- $('fact').hidden=!current;$('fact').open=false
+ const practice=current?.simulation||/\b(?:simulaci[oó]n|demo(?!\s+day\b)|ensayo|ejemplo)\b/i.test(current?.title)
+ $('fact').hidden=!current||practice;$('fact').open=false
  $('act').elements.work.value=current?.action?.work||''
  $('act').elements.work.readOnly=!!current?.action
  $('act').querySelector('button').textContent=current?.action?'Abrir constancia':'Emitir constancia de prueba'
@@ -36,11 +37,15 @@ function show(id){
  if(!current){$('info').textContent='Crea la primera actividad para registrar a tu delegación.';return}
  const {title,place,date,people}=current
  $('info').innerHTML='<small>'+esc(date)+' · '+esc(place)+'</small><h2>'+esc(title)+'</h2><p>'+people.length+' en lista · '+people.filter(x=>x.attended).length+' confirmados · '+people.filter(x=>x.proof).length+' diplomas</p>'
+ if(practice)$('info').insertAdjacentHTML('beforeend','<p>Simulación · Emisión deshabilitada.</p>')
  if(current.action){const note=document.createElement('p');note.textContent=current.action.work+' · Declaración de Alpha Docere. Sin corroboración externa.';$('info').append(note)}
  for(const p of people){
  const a=document.createElement('article')
  a.innerHTML='<b>'+esc(p.name)+'</b> · '+esc(p.role)+'<br>'+[p.organization,p.group,p.work].filter(Boolean).map(esc).join(' · ')
  const b=document.createElement('button');b.textContent=p.proof?'Abrir diploma':p.attended?'Emitir diploma de prueba':'Confirmar participación'
+ if(p.attended&&(practice||p.invite?.decision==='Solicito corrección')){
+  b.textContent=practice?'Simulación':'En revisión';b.disabled=true
+ }
  b.onclick=async()=>{
  if(!p.attended&&!confirm('¿Comprobaste la participación y el rol de '+p.name+'?'))return
  if(p.attended&&!p.proof&&!confirm('Piloto con datos ficticios. Cualquier persona con el enlace o QR podrá leer nombre, rol, aporte, actividad y fechas. ¿Emitir esta versión?'))return
@@ -51,7 +56,7 @@ function show(id){
  }catch(e){alert(e.message)}finally{b.disabled=false}
  }
  a.append(b)
- if(p.proof){
+ if(p.proof&&!b.disabled){
   const award=document.createElement('button');award.textContent='✦ Medalla digital'
   award.onclick=async()=>{const data=await api({action:'issue',event:current.id,person:p.id});await medal(data)}
   a.append(award)
@@ -64,7 +69,7 @@ async function refresh(data){
 }
 for(const action of ['create','register'])$(action).onsubmit=async e=>{
  e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true
- try{await refresh({...Object.fromEntries(new FormData(f)),action,event:current?.id});f.reset();if(action==='create')$('register').reset()}
+ try{await refresh({...Object.fromEntries(new FormData(f)),...(action==='create'?{simulation:f.elements.simulation.checked}:{}),action,event:current?.id});f.reset();if(action==='create')$('register').reset()}
  catch(err){$('warning').textContent=err.message}finally{b.disabled=false}
 }
 $('act').onsubmit=async e=>{

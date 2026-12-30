@@ -1,3 +1,4 @@
+import {simulation,inReview} from './integrity.js'
 const clean=v=>typeof v==='string'?v.trim().replace(/\s+/g,' '):''
 export function submissions(app,store,origin,b){
  const own=app.list().filter(e=>e.integration===origin)
@@ -6,7 +7,7 @@ export function submissions(app,store,origin,b){
   if(!/^[\w-]{1,80}$/.test(ref)||!title)throw Error('Revisa la referencia y la actividad.')
   let e=own.find(x=>x.title===title&&x.date===date)
   if(!e){
-   e=app.create({title,date,space:origin==='trama'?'Encuentro comercial':'Proyecto o delegación'})
+   e=app.create({title,date,simulation:b.simulation,space:origin==='trama'?'Encuentro comercial':'Proyecto o delegación'})
    e.integration=origin;e.origin=origin;store.save(e)
   }
   const data={name:clean(b.name),role:origin==='trama'?'Emprendimiento participante':clean(b.role),work:clean(b.work),group:origin==='legacy'?clean(b.group):''}
@@ -20,7 +21,7 @@ export function submissions(app,store,origin,b){
  }
  return app.list().filter(e=>e.integration===origin).flatMap(e=>e.people.filter(p=>p.ref).map(p=>({
   ref:p.ref,title:e.title,date:e.date,name:p.name,role:p.role,group:p.group,work:p.work,
-  status:p.proof?'Emitida':p.attended?'Confirmada':'Pendiente',
-  link:p.proof?'https://micelio-alpha-docere.vercel.app/#'+p.proof:null
+  status:inReview(p)?'En revisión':p.proof&&!simulation(e)?'Emitida':p.attended?'Confirmada':'Pendiente',
+  link:p.proof&&!simulation(e)&&!inReview(p)?'https://micelio-alpha-docere.vercel.app/#'+p.proof:null
  })))
 }

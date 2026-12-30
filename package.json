@@ -1,1 +1,22 @@
-{"name":"micelio","version":"0.1.0","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"test":"node --test lab/*.test.js","start":"node src/server.js"},"dependencies":{"@vercel/blob":"^3.0.0","qrcode":"^1.5.4","swagger-ui-dist":"^5.36.0"}}
+{
+  "name": "micelio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test lab/*.test.js",
+    "start": "node src/server.js",
+    "test:firestore": "firebase emulators:exec --only firestore --project demo-micelio \"node --test lab/firestore.integration.js\"",
+    "db:firestore": "node lab/firebase-data.mjs"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
+    "@vercel/oidc": "6.0.8",
+    "google-auth-library": "11.4.1",
+    "qrcode": "^1.5.4",
+    "swagger-ui-dist": "^5.36.0"
+  }
+}

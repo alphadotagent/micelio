@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {simulation,requireIssuable} from './integrity.js'
 const field=(v,max=80,required=false)=>{
  const s=String(v??'').trim().replace(/\s+/g,' ')
  if((required&&!s)||s.length>max)throw Error('Revisa los campos obligatorios y su extensión.')
@@ -12,6 +13,8 @@ export function registry(store,issuer,today=()=>new Date().toLocaleDateString('s
    const date=field(input.date,10,true)
    if(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)throw Error('Fecha inválida.')
    const e={id:randomUUID(),title:field(input.title,90,true),date,space:field(input.space,40),place:field(input.place),people:[]}
+   if(input.simulation!==undefined&&typeof input.simulation!=='boolean')throw Error('Indica si se trata de una simulación.')
+   e.simulation=input.simulation===true||simulation(e)
    store.save(e);return e
   },
   register(id,input){
@@ -27,6 +30,7 @@ export function registry(store,issuer,today=()=>new Date().toLocaleDateString('s
   },
   action(id,description){
    const e=event(id)
+   requireIssuable(e)
    if(e.date>today())throw Error('La actividad aún no ocurre.')
    const work=field(description,105,true)
    if(e.action&&e.action.work!==work)throw Error('Ya existe una constancia para el evento.')
@@ -38,6 +42,7 @@ export function registry(store,issuer,today=()=>new Date().toLocaleDateString('s
   },
   issue(id,pid){
    const e=event(id),p=e.people.find(x=>x.id===pid)
+   requireIssuable(e,p)
    if(!p?.attended)throw Error('Primero confirma la participación.')
    if(!p.proof){
     p.proof=issuer.issue({version:1,folio:randomUUID(),event:e.title,date:e.date,name:p.name,role:p.role,work:p.work,issued:today()})

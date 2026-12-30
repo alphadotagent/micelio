@@ -1,4 +1,5 @@
 import {submissions} from './requests.js'
+import {requireIssuable} from './integrity.js'
 const clean=(v,n,required=false)=>{
  const s=String(v??'').trim().replace(/\s+/g,' ')
  if((required&&!s)||s.length>n)throw Error('Revisa los datos y su longitud.')
@@ -46,11 +47,13 @@ export function legacy(app,store,b){
     info.checked=now;info.checkedBy=b.actor
     break
    case 'issue':
+    requireIssuable(e,p)
     if(!p.attended||b.approved!==true)throw Error('Confirma la asistencia y la autorización.')
     if(p.proof)break
     info.approved=now;info.issuedBy=b.actor
     break
    case 'sent':
+    requireIssuable(e,p)
     if(!p.proof||!['WhatsApp','Correo','Otro'].includes(b.channel))throw Error('Se requiere emisión y canal.')
     info.sent=now;info.channel=b.channel
     break

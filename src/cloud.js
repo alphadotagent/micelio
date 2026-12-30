@@ -3,26 +3,13 @@ import {workspace,status,guest} from './workspace.js'
 import {legacy} from './legacy.js'
 import {submissions} from './requests.js'
 import {readFileSync} from 'node:fs'
-import {get,put,head,BlobNotFoundError} from '@vercel/blob'
+import {persist} from './storage.js'
 import {registry} from '../src/core.js'
 import {signer} from '../src/sign.js'
 import {createPrivateKey,createPublicKey} from 'node:crypto'
 import {verify} from '../verificador/check.mjs'
 import QR from 'qrcode'
 const url='https://micelio-alpha-docere.vercel.app/'
-async function open(path='pilot/events-v1.json'){
- const current=await head(path).catch(e=>{if(e instanceof BlobNotFoundError)return null;throw e})
- const blob=await get(path,{access:'private',useCache:false})
- if(!!current!==!!blob||current&&!current.etag)throw Error('Inconsistent storage')
- const events=blob?JSON.parse(await new Response(blob.stream).text()):[]
- let dirty=false
- return {list:()=>events,get:id=>events.find(e=>e.id===id),
- save:e=>{dirty=true;if(!events.includes(e))events.unshift(e)},
- async commit(){
-  if(!dirty)return
-  await put(path,JSON.stringify(events),{access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:!!blob,...(blob?{ifMatch:current.etag}:{})})
- }}
-}
 export function route(endpoint){
  return async(req,res)=>{
  res.setHeader('Cache-Control','private,no-store')
@@ -40,56 +27,73 @@ export function route(endpoint){
   if(!admin&&(read||!['events','participants'].includes(endpoint)))return fail(403,'Operación reservada a administración')
  }
  if(!read&&(!req.headers['content-type']?.startsWith('application/json')||JSON.stringify(b).length>(endpoint==='legacy'?130000:8192)))return fail(400,'Envía un JSON de hasta 8192 caracteres')
+ const publicOp=endpoint==='legacy'&&req.headers['x-portfolio']==='1'
+ if(process.env.MICELIO_WRITES_PAUSED==='1'&&!read&&endpoint!=='verify'&&!(publicOp&&['view','institution','review'].includes(b.action)))return fail(503,'Mantenimiento de datos. Reintenta más tarde.')
  const key=createPrivateKey({key:Buffer.from(process.env.MICELIO_CLOUD.trim(),'base64'),format:'der',type:'pkcs8'})
+
+ const lookup=folio=>persist({folio,readOnly:true},store=>status(store,folio))
  if(endpoint==='verify'){
-  if(typeof b.folio==='string')return res.json({status:status(await open(),b.folio)})
+  if(typeof b.folio==='string')return res.json({status:await lookup(b.folio)})
   let record
   try{record=await verify(String(b.proof||'').split('#').at(-1),createPublicKey(key).export({format:'jwk'}))||await verify(String(b.proof||'').split('#').at(-1),JSON.parse(readFileSync('verificador/key.json','utf8')))}catch{}
-  const state=record?status(await open(),record.folio):'desconocida'
-  return res.json({valid:!!record&&state!=='revocada',signatureValid:!!record,status:state,record:record||null})
+  const state=record?await lookup(record.folio):'desconocida'
+  return res.json({valid:!!record&&state==='vigente',signatureValid:!!record,status:state,record:record||null})
  }
- const store=await open()
- const app=registry(store,signer(key))
- if(read&&endpoint==='events')return res.json(app.list())
- let result,proof
- try{
- if(endpoint==='legacy'&&req.headers['x-portfolio']==='1'){
-  result={portfolioVersion:1,...visit(store,b)}
-  if(b.action==='view')result.qr=await QR.toDataURL('https://alpha-legacy-app.vercel.app/perfil.html#'+b.token,{width:400})
- }else if(endpoint==='legacy'&&req.headers['x-guest'])result=guest(store,req.headers['x-guest'],b)
- else if(endpoint==='legacy'&&req.headers['x-operator']){
-  const accounts=await open('pilot/operators-v1.json')
-  result=workspace(app,store,accounts,req.headers['x-operator'],read?null:b)
-  if(b.action==='issue'||b.action==='print'){
-   const row=result.people.find(x=>x.title===b.title&&x.date===b.date&&x.ref===b.ref)
-   if(row?.link)result.qr=await QR.toDataURL(row.link,{width:700,errorCorrectionLevel:'M'})
+
+ const portfolio=publicOp
+ const options={
+  accounts:endpoint==='legacy'&&!portfolio&&!req.headers['x-guest']&&!!req.headers['x-operator'],
+  readOnly:read||portfolio&&['institution','view','review'].includes(b.action),
+  institution:portfolio&&b.action==='institution',
+  owner:portfolio&&['publish','review','remove'].includes(b.action)?{action:b.action,token:b.token}:undefined,
+  guestToken:endpoint==='legacy'&&req.headers['x-guest']||undefined,
+  view:portfolio&&b.action==='view'?(typeof b.token==='string'?b.token:''):undefined
+ }
+ const http=(code,message)=>Object.assign(Error(message),{http:code})
+ const result=await persist(options,async(store,accounts)=>{
+  const app=registry(store,signer(key))
+  if(read&&endpoint==='events')return app.list()
+  let result,proof
+  try{
+  if(endpoint==='legacy'&&req.headers['x-portfolio']==='1'){
+   result={portfolioVersion:1,...visit(store,b)}
+  }else if(endpoint==='legacy'&&req.headers['x-guest'])result=guest(store,req.headers['x-guest'],b)
+  else if(endpoint==='legacy'&&req.headers['x-operator']){
+   result=workspace(app,store,accounts,req.headers['x-operator'],read?null:b)
   }
-  await accounts.commit()
+  else if(endpoint==='legacy')result=legacy(app,store,read?null:b)
+  else if(endpoint==='requests')result=submissions(app,store,source,read?null:b)
+  else if(endpoint==='events'){
+   const event=app.create(b)
+   event.origin=admin?'admin':'trama'
+   result={id:event.id}
+  }else{
+   if(!admin&&store.get(b.event)?.origin!=='trama')throw http(403,'Evento fuera de tu integración')
+   if(endpoint==='participants')result={id:app.register(b.event,b).id}
+   else if(endpoint==='confirm'){app.confirm(b.event,b.person);result={confirmed:true}}
+   else if(endpoint==='activities')proof=app.action(b.event,b.work)
+   else if(endpoint==='diplomas')proof=app.issue(b.event,b.person)
+   else throw http(404,'Ruta inexistente')
+  }
+  }catch(e){throw e.http?e:http(400,e.message)}
+  if(proof){
+   const link=url+'#'+proof
+   result={link,record:JSON.parse(Buffer.from(proof.split('.')[0],'base64url'))}
+  }
+
+  return result
+ })
+ if(options.view)result.qr=await QR.toDataURL('https://alpha-legacy-app.vercel.app/perfil.html#'+b.token,{width:400})
+ if(options.accounts&&(b.action==='issue'||b.action==='print')){
+  const row=result.people.find(x=>x.title===b.title&&x.date===b.date&&x.ref===b.ref)
+  if(row?.link)result.qr=await QR.toDataURL(row.link,{width:700,errorCorrectionLevel:'M'})
  }
- else if(endpoint==='legacy')result=legacy(app,store,read?null:b)
- else if(endpoint==='requests')result=submissions(app,store,source,read?null:b)
- else if(endpoint==='events'){
-  const event=app.create(b)
-  event.origin=admin?'admin':'trama'
-  result={id:event.id}
- }else{
-  if(!admin&&store.get(b.event)?.origin!=='trama')return fail(403,'Evento fuera de tu integración')
-  if(endpoint==='participants')result={id:app.register(b.event,b).id}
-  else if(endpoint==='confirm'){app.confirm(b.event,b.person);result={confirmed:true}}
-  else if(endpoint==='activities')proof=app.action(b.event,b.work)
-  else if(endpoint==='diplomas')proof=app.issue(b.event,b.person)
-  else return fail(404,'Ruta inexistente')
- }
- }catch(e){return fail(400,e.message)}
- if(proof){
-  const link=url+'#'+proof
-  result={link,qr:await QR.toDataURL(link,{width:720,errorCorrectionLevel:'M'}),record:JSON.parse(Buffer.from(proof.split('.')[0],'base64url'))}
- }
- try{await store.commit()}catch(e){
-  if(/precondition|conflict|already exists|etag/i.test(e.message))return fail(409,'El registro cambió. Recarga antes de reintentar.')
-  throw e
- }
+ if(result?.link&&result?.record)result.qr=await QR.toDataURL(result.link,{width:720,errorCorrectionLevel:'M'})
  return res.json(result)
- }catch(e){console.error('Micelio',e.name);return fail(503,'Servicio temporalmente no disponible')}
+ }catch(e){
+  if(e.http)return fail(e.http,e.message)
+  if(e.code===10||/precondition|conflict|already exists|etag/i.test(e.message))return fail(409,'El registro cambió. Recarga antes de reintentar.')
+  console.error('Micelio',e.name);return fail(503,'Servicio temporalmente no disponible')
+ }
  }
 }

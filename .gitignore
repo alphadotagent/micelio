@@ -12,3 +12,6 @@ public/index.html
 public/key.json
 public/cloud.json
 public/check.mjs
+.firebase/
+*service-account*.json
+*firebase-adminsdk*.json

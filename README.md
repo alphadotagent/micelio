@@ -31,11 +31,11 @@ La solicitud combina actividad y participación. La referencia, fecha y título 
 
 ## Diseño y reproducción
 
-- **Responsabilidad única.** src/core.js gestiona eventos y participación. sign.js firma, store.js persiste localmente, cloud.js adapta HTTP y Blob. verificador/check.mjs comprueba la firma con Web Crypto.
+- **Responsabilidad única.** src/core.js gestiona eventos y participación. sign.js firma, store.js persiste localmente, cloud.js adapta HTTP y firestore.js gestiona la persistencia en Firebase. verificador/check.mjs comprueba la firma con Web Crypto.
 - **Extensión y sustitución.** registry recibe almacén, emisor y reloj. Los adaptadores comparten get, list y save. En nube se abre una instantánea por solicitud y se confirma con control de versión.
 - **Interfaces pequeñas e inversión de dependencias.** El núcleo depende de capacidades inyectadas. El verificador funciona sin acceso de escritura ni clave privada. La política de entidades se prueba aparte.
 - **Entornos independientes.** Node 24, npm ci y npm test. El entorno local usa npm start con archivo SQLite y clave local originales en private/. Un clon no puede emitir como el piloto. Para un emisor nuevo se requiere su propia pareja de claves, dominio verificador y configuración de enlaces. Fijar primero ese dominio en los adaptadores. Nunca sobrescribir claves públicas que respalden diplomas existentes.
-- **Vercel.** Ejecutar node build.mjs desde la raíz. Publica solo public/ y funciones api/. Usar Blob privado con BLOB_READ_WRITE_TOKEN y variables sensibles MICELIO_ADMIN, MICELIO_TRAMA, MICELIO_LEGACY y MICELIO_CLOUD (clave Ed25519 PKCS8 DER en base64 correspondiente a verificador/cloud.json). verificador/key.json es la clave pública del piloto local. No desplegar por separado la subcarpeta verificador.
+- **Vercel.** Ejecutar node build.mjs desde la raíz. Publica solo public/ y funciones api/. Usar Firestore e identidad federada de producción. Conservar las variables sensibles MICELIO_ADMIN, MICELIO_TRAMA, MICELIO_LEGACY y MICELIO_CLOUD (clave Ed25519 PKCS8 DER en base64 correspondiente a verificador/cloud.json). verificador/key.json es la clave pública del piloto local. No desplegar por separado la subcarpeta verificador.
 - **Límites.** La nube usa un único JSON privado para este volumen de prueba. La instancia local solo debe ejecutarse en un equipo de confianza. Falta gestión real de operadores, revocaciones, correcciones, recuperación de claves, protección contra abuso y validación institucional. Sin Privy, NFT ni contratos Stellar activos.
 
 ## Pruebas
@@ -52,6 +52,11 @@ GET /api/legacy y POST /api/legacy usan el secreto dedicado LEGACY_REVIEW en amb
 
 ## Piloto interno actualizado
 
-[Guía del equipo](https://github.com/alphadotagent/alpha-legacy-app/blob/main/PILOTO-INTERNO.md). La ruta privada de Legacy distingue administración, operadores y respuestas por enlace. Los registros de operadores se mantienen en un archivo privado separado. Se agregaron eventos, importación, asociación explícita de trayectorias, retiro y nueva emisión, impresión y corroboración personal. La representación institucional verificada sigue pendiente.
+[Guía del equipo](https://github.com/alphadotagent/alpha-legacy-app/blob/main/PILOTO-INTERNO.md). La ruta privada de Legacy distingue administración, operadores y respuestas por enlace. Los registros de operadores se mantienen en una colección privada separada. Se agregaron eventos, importación, asociación explícita de trayectorias, retiro y nueva emisión, impresión y corroboración personal. La representación institucional verificada sigue pendiente.
 
 POST /api/verify admite proof o folio. Con folio solo devuelve status (vigente, revocada o desconocida). Con proof devuelve signatureValid, status, valid y record. Exigir signatureValid y estado vigente antes de aceptar un registro de nube. valid por compatibilidad también puede ser verdadero para una firma sin estado conocido. El enlace público distingue ambos estados. Sin conexión al registro no asumir vigencia.
+
+
+## Pruebas actuales
+
+[Pauta manual](docs/Prueba-1.0.md) · [Firebase](docs/firebase.md) · [Prueba única de Stellar Testnet](docs/testnet-pilot.json)

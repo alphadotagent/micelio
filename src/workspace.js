@@ -2,6 +2,7 @@ import {directory,changeDirectory,projectDirectory} from './directory.js'
 import {manage,panelData,allowed} from './portfolio.js'
 import {randomBytes,randomUUID,createHash} from 'node:crypto'
 import {legacy} from './legacy.js'
+import {simulation,inReview,requireIssuable} from './integrity.js'
 const digest=s=>createHash('sha256').update(s).digest('hex')
 const secret=()=>randomBytes(32).toString('base64url')
 function label(s,n=90){
@@ -11,10 +12,10 @@ function label(s,n=90){
 function record(proof){return JSON.parse(Buffer.from(proof.split('.')[0],'base64url'))}
 export function status(store,folio){
  for(const e of store.list()){
-  if(e.action?.proof&&record(e.action.proof).folio===folio)return 'vigente'
+  if(e.action?.proof&&record(e.action.proof).folio===folio)return simulation(e)?'simulacion':'vigente'
   for(const p of e.people){
    if(p.withdrawn?.some(w=>w.folio===folio))return 'revocada'
-   if(p.proof&&record(p.proof).folio===folio)return 'vigente'
+   if(p.proof&&record(p.proof).folio===folio)return simulation(e)?'simulacion':inReview(p)?'en_revision':'vigente'
   }
  }
  return 'desconocida'
@@ -25,7 +26,7 @@ export function guest(store,token,b){
   const p=e.people.find(x=>x.invite?.hash===digest(token))
   if(!p)continue
   const r=p.invite
-  if(r.until<=Date.now()||r.decision||!p.proof||r.folio!==record(p.proof).folio)break
+  if(simulation(e)||r.until<=Date.now()||r.decision||!p.proof||r.folio!==record(p.proof).folio)break
   if(!b?.decision)return {title:e.title,date:e.date,name:p.name,role:p.role,work:p.work,institution:r.institution}
   if(!['Confirmo','Solicito corrección','No puedo confirmar'].includes(b.decision))throw Error('Respuesta inválida.')
   r.by=label(b.by,70);r.position=label(b.position,70);r.decision=b.decision;r.at=new Date().toISOString()
@@ -75,10 +76,11 @@ export function workspace(app,store,accounts,access,b){
     if(!p.attended)throw Error('La participación aún está pendiente.')
     const reason=label(b.reason,150)
     if(p.proof)(p.withdrawn??=[]).push({folio:record(p.proof).folio,reason,at:now,actor,review:p.invite?.decision?p.invite:null})
-    manage(store,{action:'closeProfile',personKey:p.internal.personKey||p.id});delete p.badge;delete p.proof;p.attended=false
+    delete p.badge;delete p.proof;p.attended=false
     for(const k of ['approved','sent','channel','checked','reviewer','basis'])delete p.internal[k]
     delete p.invite
    }else if(action==='invite'){
+    requireIssuable(e,p)
     if(!p.proof||p.invite?.decision)throw Error('Emite la constancia o consulta la respuesta existente.')
     invitation=secret()
     p.invite={institution:label(b.institution,85),folio:record(p.proof).folio,hash:digest(invitation),until:Date.now()+48*3600000}
@@ -87,6 +89,7 @@ export function workspace(app,store,accounts,access,b){
     delete p.invite
    }
    p.internal.version++;p.internal.actor=actor;store.save(e)
+   if(action==='withdraw')manage(store,{action:'closeProfile',personKey:p.internal.personKey||p.id})
   }else{
    if(action==='create'&&b.personKey&&!events().some(e=>e.people.some(p=>(p.internal?.personKey||p.id)===b.personKey&&p.ref)))throw Error('Referencia de persona no válida.')
    legacy(app,store,{...b,actor})

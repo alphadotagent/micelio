@@ -1,22 +1,45 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>Micelio · Consultar diploma</title>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Micelio · Constancias de participación | Alpha Docere</title>
+<meta name="description" content="Registra actividades, acredita aportes y verifica la firma y vigencia de una constancia de Alpha Docere.">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f2e9;color:#163d33;font:16px/1.5 system-ui}main{margin:7vh auto;padding:26px;max-width:630px}small{font-weight:700;letter-spacing:2px}h1{font:normal 40px Georgia}section{border-top:4px solid #187255;background:white;padding:22px;overflow-wrap:anywhere}h2{font:30px Georgia;margin:8px 0}a,button{color:#fff;background:#164b3b;border:none;padding:14px;border-radius:8px;font-size:16px}textarea{width:100%;padding:10px;margin:10px 0}footer{font-size:14px;margin:24px 0}dt{font-weight:bold}dd{margin:0 0 8px}
-</style><main><small>MICELIO / ALPHA DOCERE</small><h1>Verifica una constancia</h1>
-<section id=result aria-live=polite>Escanea el QR o pega el enlace completo del diploma.</section>
-<form><textarea required aria-label="Enlace del diploma" placeholder="Enlace o código firmado" rows=3></textarea><button>Comprobar firma</button></form>
-<p><a href="/admin" style="display:inline-block">Administración</a> <a href="/swagger" style="display:inline-block">Swagger · API</a></p><footer>Piloto experimental. Compara todos los campos con el documento presentado. Una firma válida acredita el origen y la integridad de los datos. No confirma por sí sola la asistencia, la representación institucional ni la vigencia actual. El estado se consulta con el folio. Si no está disponible, pide confirmación al emisor. El folio solo no permite buscar personas.</footer>
+*{box-sizing:border-box}body{margin:0;color:#123930;background:#f6f6ef;font:16px/1.5 system-ui,sans-serif}main{width:min(1140px,92%);margin:auto}a{color:inherit;text-underline-offset:4px}nav,header,.brand,.links,footer{display:flex;align-items:center;justify-content:space-between;gap:20px}nav{padding:24px 0;border-bottom:1px solid #cdd9cf}.brand{gap:10px;font: bold 30px Georgia;letter-spacing:-1.2px;text-decoration:none}.links{font-size:14px;font-weight:600}.links a{text-decoration:none}.links a:hover{text-decoration:underline}.outline{border:1px solid #9aafa6;padding:10px 17px;border-radius:30px}
+header{padding:64px 0;gap:6%}.intro{flex:1;min-width:0}small{font-weight:700;letter-spacing:2px;font-size:11px;text-transform:uppercase}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.06;margin:14px 0;letter-spacing:-.035em}h1{font-size:clamp(50px,5.6vw,78px)}em{color:#157055}p{margin:12px 0 18px}.intro p{font-size:18px;max-width:490px;color:#435e54}h2{font-size:clamp(32px,3.5vw,46px)}h3{font-size:27px}button,textarea{display:block;width:100%;font:inherit;border:0;border-radius:13px;padding:14px}button{background:#d2f59f;color:#133e34;font-weight:700;cursor:pointer}button:hover{background:#e0ffb6}textarea{resize:vertical;min-height:94px;margin:10px 0 14px;color:#183f31;background:#fff}label{font-size:14px}section{width:45%;color:white;background:#103e35;border-radius:26px;padding:32px;box-shadow:0 12px 26px #163c3210}section h2{font-size:33px;margin:4px 0 14px}section p{font-size:15px;color:#d9e9e0}form[hidden]{display:none}#result{border-left:3px solid #bfed92;padding-left:13px;overflow-wrap:anywhere;font-weight:650}#result:empty{display:none}#result:not(:empty){margin:18px 0}#result h2{font-size:27px}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}dt{color:#cbe9b3}dd{margin:0;font-weight:400;min-width:0}article{border-top:1px solid #cdd9cf;padding:36px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}.step{background:#e5ede4;padding:24px;border-radius:20px}.step:nth-child(2){background:#eee9db}.step:last-child{background:#e6e7f1}.num{display:inline-block;border:1px solid;border-radius:50%;padding:7px 11px;font-size:13px}.step p{font-size:15px}.step a,.intro a{font-weight:650;font-size:15px}details{border-bottom:1px solid #ccdacf;padding:16px 0}summary{font-weight:600;cursor:pointer}footer{font-size:13px;padding:22px 0 36px;flex-wrap:wrap}.tiny{font-size:13px;color:#c5dfd4;margin-bottom:0}.guide{display:block;max-width:760px}.guide li{padding:6px 0}
+@media(max-width:760px){header{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:30px 0}section{width:100%;padding:23px}.steps{grid-template-columns:1fr}.links{gap:8px}.links a:first-child{display:none}nav{gap:8px;padding:15px 0}.brand{font-size:24px;gap:6px}.outline{padding:8px 11px}.intro p{font-size:16px}h1{font-size:clamp(40px,11vw,58px)}body.check header{display:flex;flex-direction:column-reverse}body.check .intro{width:100%}article{padding:24px 0}}
+</style></head><body><main>
+<nav><a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#135844" stroke-width="2" fill="#135844"><path d="M7 28 12 10 20 22 29 7 34 26 20 22 7 28M20 22V35" fill="none"/><circle cx="12" cy="10" r="4"/><circle cx="7" cy="28" r="3"/><circle cx="29" cy="7" r="4"/><circle cx="34" cy="26" r="3"/><circle cx="20" cy="35" r="2"/><circle cx="20" cy="22" r="5" fill="#c9f28c"/></g></svg>Micelio</a><div class="links"><a href="/?guia">Cómo funciona</a><a href="/swagger">API</a><a class="outline" href="/admin">Administrar ↗</a></div></nav>
+<header><div class="intro"><small>Alpha Docere　 /　 Piloto</small><h1>Cada aporte<br>deja <em>huella.</em></h1><p>Micelio registra lo que hiciste en una actividad y te permite compartir una constancia que otras personas pueden verificar.</p><a href="/?guia">Ver cómo participar ↓</a></div>
+<section aria-label="Verificador"><h2>Verifica una constancia</h2><p>Escanea el QR del diploma con tu cámara o pega aquí el enlace completo que recibiste.</p>
+<div id="result" role="status" aria-live="polite"></div>
+<form><label for="proof">Enlace o código firmado</label><textarea id="proof" required placeholder="https://micelio-alpha-docere.vercel.app/#…" rows="3" spellcheck="false" autocomplete="off"></textarea><button>Comprobar firma y vigencia →</button></form>
+<p class="tiny">La firma se comprueba en este dispositivo. Solo enviamos el folio para consultar su estado.</p></section></header>
+<article id="guide"><small>Cómo funciona</small><h2>Del encuentro al diploma</h2>
+<div class="steps">
+<div class="step"><span class="num">01</span><h3>Registra el aporte</h3><p>El equipo crea un evento con lugar y fecha. Añade a cada participante, su rol y lo que hizo. En Trama, usa «Validar en Micelio» desde la ficha del negocio.</p><a href="/admin">Abrir administración ↗</a></div>
+<div class="step"><span class="num">02</span><h3>Confirma y emite</h3><p>El equipo revisa la asistencia y confirma la participación. Luego emite el diploma y comparte el PDF o su enlace privado. Las simulaciones quedan fuera de la emisión.</p><a href="/?guia&prueba">Ver pauta de prueba ↓</a></div>
+<div class="step"><span class="num">03</span><h3>Comparte y verifica</h3><p>Si recibes una constancia, compárala con el resultado del verificador. Comprueba nombre, actividad, fecha y aporte. Cualquiera con el enlace puede leerlos.</p><a href="/?verificar">Ir al verificador ↑</a></div>
+</div></article>
+<article><small>Guía de uso</small><h2>Antes de empezar</h2>
+<details id="practice"><summary>¿Cómo hacemos la primera prueba?</summary><div class="guide"><ol><li>En Administración, elige «Crear evento» y marca «Simulación sin emisión de constancias». Usa una fecha de hoy o anterior y datos ficticios.</li><li>Agrega un participante con el rol de tallerista. Guarda, vuelve a abrir el evento y revisa su aporte. La simulación debe impedir la emisión.</li><li>Para una participación real, solicita permiso, crea un evento real y registra únicamente lo necesario. Confirma la asistencia antes de emitir.</li><li>Abre el enlace en otro navegador. Compara los datos y busca «Firma válida · Constancia vigente».</li></ol></div></details>
+<details><summary>¿Qué significa el resultado?</summary><p>«Vigente» indica que la firma coincide y el folio está activo. Si aparece «En revisión», «Revocada» o «Vigencia sin comprobar», consulta al emisor antes de aceptarla. Si la firma es inválida, pide el enlace original completo.</p></details>
+<details><summary>¿Cómo solicito una corrección?</summary><p>Contacta al equipo que te entregó el diploma por el mismo canal. Indica el folio y el dato que quieres corregir. Evita difundir el enlace en redes sociales.</p></details>
+<details><summary>¿Necesito una billetera o usar Stellar?</summary><p>No. El equipo firma la constancia y Micelio consulta su vigencia en Firebase. La prueba de Stellar Testnet se mantiene separada de tus datos y de la emisión habitual.</p></details>
+<details><summary>¿Cómo conecto otro proyecto?</summary><p>Revisa las operaciones en <a href="/swagger">Swagger</a>. Las integraciones autorizadas envían solicitudes desde su servidor. El administrador confirma la participación y el sistema de origen puede consultar su estado.</p></details>
+</article><footer><span>Micelio　 /　 Alpha Docere</span><a href="https://alpha-ferias-navidad.vercel.app/">Conocer Trama ↗</a></footer></main>
 <script type=module>
 import {verify} from './check.mjs'
-const result=document.querySelector('section'),form=document.querySelector('form')
+const result=document.querySelector('#result'),form=document.querySelector('form')
 async function show(input){
  const token=input.trim().split('#').at(-1)
- form.hidden=true
+ document.body.classList.add('check');form.hidden=true
  result.textContent='Comprobando…'
  try{
  const r=await verify(token,await (await fetch('./cloud.json',{cache:'no-store'})).json())||await verify(token,await (await fetch('./key.json',{cache:'no-store'})).json())
  if(!r){result.textContent='No verificado · Firma inválida o código incompleto.';result.style.borderColor='firebrick';return}
  let state='desconocida'
  try{const response=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folio:r.folio})});if(response.ok)state=(await response.json()).status}catch{}
+ if(state==='en_revision'){result.style.borderColor='#996321';result.textContent='Constancia en revisión · Se solicitó una corrección. Espera la resolución del emisor antes de presentarla.';return}
+ if(state==='simulacion'){result.style.borderColor='#996321';result.textContent='Registro de simulación · Sin validez como constancia.';return}
  if(state==='revocada'){result.style.borderColor='firebrick';result.textContent='Constancia revocada · No presentar como vigente.';return}
  result.style.borderColor=state==='vigente'?'#187255':'#996321';result.textContent=state==='vigente'?'Firma válida · Constancia vigente':'Firma válida · Vigencia sin comprobar'
  const title=document.createElement('h2');title.textContent=r.kind==='activity'?'Constancia de actividad':r.name;result.append(title)
@@ -33,4 +56,10 @@ async function show(input){
 form.onsubmit=e=>{e.preventDefault();show(form.querySelector('textarea').value)}
 function read(){if(location.hash){const s=location.hash;history.replaceState(null,'',location.pathname);show(s)}}
 window.onhashchange=read;read()
-</script></main></html>
+const query=new URLSearchParams(location.search)
+if(query.has('guia')){
+ const here=document.getElementById(query.has('prueba')?'practice':'guide')
+ if(query.has('prueba'))here.open=true
+ here.scrollIntoView()
+}else if(query.has('verificar'))document.getElementById('proof').focus()
+</script></body></html>

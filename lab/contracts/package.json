@@ -1,0 +1,2 @@
+{"private":true,"type":"module","scripts":{"test":"node --test *.test.js"},"devDependencies":{"solc":"0.8.30","@ethereumjs/vm":"10.2.0","@ethereumjs/common":"10.2.0","@ethereumjs/util":"10.2.0","ethers":"6.15.0","@soroscope/dev":"0.1.1","@stellar/stellar-sdk":"17.5.0","wabt":"1.0.37"}}
+

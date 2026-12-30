@@ -1,9 +1,9 @@
+import {simulation,inReview} from './integrity.js'
 import {randomBytes,randomUUID,createHash} from 'node:crypto'
 const token=()=>randomBytes(32).toString('base64url')
 const hash=s=>createHash('sha256').update(s).digest('hex')
 const key=p=>p.internal?.personKey||p.id
 
-const simulation=e=>/simulaci[oó]n|\bdemo\b|ensayo|ejemplo/i.test(e.title)
 const now=()=>new Date().toISOString()
 function context(store){
  const events=store.list().filter(e=>e.integration==='legacy')
@@ -11,14 +11,16 @@ function context(store){
  const profiles=events.flatMap(e=>(e.portfolios||[]).map(profile=>({e,profile})))
  return {events,rows,profiles}
 }
+const itemId=p=>hash(JSON.stringify([p.proof,p.badge]))
 function eligible(rows,id){
- return rows.filter(({p,e})=>key(p)===id&&p.proof&&p.attended&&!simulation(e))
- .map(({p,e})=>({id:hash(JSON.stringify([p.proof,p.badge])),name:p.name,title:e.title,date:e.date,role:p.role,work:p.work,badge:p.badge||'',link:'https://micelio-alpha-docere.vercel.app/#'+p.proof}))
+ return rows.filter(({p,e})=>key(p)===id&&p.proof&&p.attended&&!simulation(e)&&!inReview(p))
+ .map(({p,e})=>({id:itemId(p),name:p.name,title:e.title,date:e.date,role:p.role,work:p.work,badge:p.badge||'',link:'https://micelio-alpha-docere.vercel.app/#'+p.proof}))
  .sort((a,b)=>b.date.localeCompare(a.date))
 }
 export function panelData(store){
- const {profiles}=context(store)
- return {profiles:profiles.map(({profile:f})=>({personKey:f.id,active:!!f.publicId,selected:f.selected?.length||0,until:f.until}))}
+ const {profiles,rows}=context(store)
+ const held=new Set(rows.filter(({p})=>p.proof&&inReview(p)).map(({p})=>itemId(p)))
+ return {profiles:profiles.map(({profile:f})=>({personKey:f.id,active:!!f.publicId,selected:(f.selected||[]).filter(id=>!held.has(id)).length,until:f.until}))}
 }
 export function allowed(e){return !simulation(e)}
 export function manage(store,b,badges=[]){
@@ -82,7 +84,10 @@ export function visit(store,b){
  const items=eligible(rows,f.id).filter(i=>f.scope.includes(i.id))
  const selected=items.filter(i=>f.selected.includes(i.id))
  if(view){
-  if(!selected.length||selected.length!==f.selected.length)fail()
+  const held=rows.filter(({p})=>key(p)===f.id&&p.proof&&inReview(p)&&f.selected.includes(itemId(p))).length
+  if(selected.length+held!==f.selected.length)fail()
+  if(!selected.length&&held)throw Error('Perfil en revisión. Vuelve a consultarlo cuando el equipo resuelva la solicitud.')
+  if(!selected.length)fail()
   return {items:selected,at:f.at}
  }
  if(b.action==='remove'){

@@ -11,3 +11,7 @@ docs/
 *.key
 src/server.js
 src/store.js
+.firebase/
+*.log
+*service-account*.json
+*firebase-adminsdk*.json
