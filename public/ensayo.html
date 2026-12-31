@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Alpha Legacy · Diplomas de práctica</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efefe7;color:#123d36;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px clamp(14px,4vw,44px) 54px}
+header,nav,.actions,footer,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.top{justify-content:space-between}header{margin-bottom:28px}a{color:inherit}
+nav{margin:16px 0 20px}nav a,button,.actions a{border:1px solid #b7c8bd;padding:11px 17px;border-radius:26px;text-decoration:none;font:600 14px system-ui;cursor:pointer;background:white;color:inherit}
+nav a[aria-current],button{background:#113d35;color:white;border-color:#113d35}
+small,.eyebrow{font:650 12px/1.4 system-ui;letter-spacing:1.5px;text-transform:uppercase}
+h1,h2{font:normal clamp(32px,5vw,56px)/1.06 Georgia;margin:14px 0}
+h2{font-size:clamp(23px,3.6vw,34px)}p{margin:9px 0}
+article{border-radius:24px;background:#fffef8;overflow:hidden;box-shadow:0 8px 25px #19352c0a}
+.top{background:#113d35;color:#e5fccb;padding:22px 6%}
+.tag{background:#ffdfae;color:#673612;border-radius:24px;padding:7px 14px;font-weight:650;font-size:13px}
+.sheet{padding:5% 6% 3%;border-bottom:1px solid #dde1d3;overflow-wrap:anywhere}
+#who{font:normal clamp(40px,7vw,74px)/1.1 Georgia;letter-spacing:-1px;margin:5px 0 16px}
+#work{font-size:18px;max-width:58ch}#role{display:inline-block;background:#daf1d1;padding:4px 13px;border-radius:14px;font-weight:650}
+#where{color:#516962}footer{padding:16px 6% 24px;gap:20px}footer div{flex:1;min-width:180px;overflow-wrap:anywhere}
+img{width:136px;height:136px}code{font-size:13px}#seal{font-weight:650}
+.actions{margin:18px 0}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.steps div{border-top:2px solid #7fa78d;padding:12px 0;font-size:14px}
+.steps b{display:block}#status{padding:8px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:610px){.steps{grid-template-columns:1fr 1fr}footer{gap:8px}img{width:112px;height:112px}.top{padding:14px 6%}nav a{font-size:13px;padding:10px}nav{gap:6px}header{margin-bottom:12px}.sheet{padding:22px 6%}}
+@page{size:A4;margin:16mm}
+@media print{body{background:white}main{padding:0}.screen,header,nav,.actions,#status,details{display:none!important}article{border:2px solid #123d36;box-shadow:none;break-inside:avoid}.top,.tag{color:#123d36;background:white}.top{border-bottom:2px solid #123d36}img{width:155px;height:155px}#who{font-size:60px}.sheet{padding:50px 6%}footer{padding:30px 6%}}
+</style></head>
+<body><main>
+<header><b>✳　ALPHA LEGACY</b><a href="https://alpha-legacy-app.vercel.app/">Volver a Legacy</a></header>
+<div class="screen"><small>Laboratorio · Diciembre 2026</small><h1>De la participación al diploma</h1>
+<p>Tres actividades reales de Alpha Docere. Las personas, los aportes y las autorizaciones son ficticios.</p></div>
+<nav aria-label="Casos de práctica"><a href="#yungay">AI Day</a><a href="#bulnes">Paseo Bulnes</a><a href="#jaibot">Jaibot</a></nav>
+<div id="status" role="status">Consultando la firma…</div>
+<section id="result" hidden>
+<article id="diploma">
+<div class="top"><b>✳　ALPHA LEGACY　/　MICELIO</b><span class="tag">PRÁCTICA · SIN VALIDEZ OFICIAL</span></div>
+<div class="sheet">
+<small>Diploma de participación · Persona ficticia</small><div id="who"></div>
+<span id="role"></span><h2 id="event"></h2><p id="where"></p><p id="work"></p>
+<p id="context"></p></div>
+<footer><img id="qr" alt="QR para consultar este caso de práctica"><div><small>Registro de prueba de Micelio</small>
+<p id="seal"></p><code id="folio"></code><p id="issued"></p>
+<p>La firma comprueba la integridad del ejemplo. Este documento no acredita asistencia ni aval institucional.</p></div></footer>
+</article>
+<div class="actions"><button id="verify">Verificar otra vez</button><button id="print">Imprimir o guardar PDF</button><button id="copy">Copiar enlace</button><button id="file">Descargar evidencia</button></div>
+<details open><summary>Recorrido probado en el laboratorio</summary>
+<div class="steps"><div><b>01 · Registro</b>Legacy creó el evento y cargó la ficha de práctica.</div><div><b>02 · Confirmación</b>El equipo de prueba revisó el aporte y simuló su autorización.</div><div><b>03 · Emisión</b>Micelio firmó el diploma con una clave exclusiva del ensayo.</div><div><b>04 · Verificación</b>Se contrastó el folio con Firestore emulado. Aquí se revisa la copia firmada del ensayo.</div></div>
+<p id="source"></p></details></section>
+<script type="module">
+import {verify} from '/check.mjs'
+const $=id=>document.getElementById(id)
+const format=s=>new Date(s+'T12:00:00Z').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+const context={
+ yungay:['Actividad anunciada por Alpha Docere y reseñada por ChileDAO.','https://es.linkedin.com/posts/chiledao_dao-organizaci%C3%B3n-aut%C3%B3noma-descentralizada-activity-7537503324258992128-FBFt'],
+ bulnes:['El 22 de diciembre corresponde al registro de la campaña en Trama. No acredita la fecha de asistencia de una persona.'],
+ jaibot:['El registro interno del 23 de diciembre describe el recreo con Jaibot. No se utilizaron datos de estudiantes.']
+}
+let serial=0
+async function show(proof){
+ const ref=location.hash.slice(1)||'yungay',id=++serial
+ $('result').hidden=true;$('status').textContent='Consultando la firma…'
+ for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.hash==='#'+ref)
+ try{
+  const res=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'practice',ref,proof}),signal:AbortSignal.timeout(12000)})
+  if(!res.ok)throw Error()
+  const data=await res.json(),r=await verify(data.proof,data.key)
+  if(id!==serial)return
+  if(!r||data.scope!=='practice'||data.valid!==false||r.folio!==data.record.folio)throw Error()
+  $('who').textContent=r.name.split(' · ')[0]
+  $('role').textContent=r.role;$('event').textContent=r.event
+  $('where').textContent=format(r.date)+' · '+data.place
+  $('context').textContent=ref==='bulnes'?'Fecha de registro en Trama.':''
+  $('work').textContent=r.work
+  $('qr').src=data.qr;$('folio').textContent=r.folio
+  $('seal').textContent='Firma de práctica comprobada'
+  $('issued').textContent='Emitido en laboratorio el '+format(r.issued)
+  $('source').textContent=context[ref][0]+' '
+  const a=document.createElement('a');a.textContent='Ver antecedente ↗';a.rel='noreferrer';a.target='_blank'
+  a.href=context[ref][1]||'https://github.com/alphadotagent/micelio/blob/main/PILOTO-DICIEMBRE.md'
+  $('source').append(a)
+  $('result').hidden=false;$('status').textContent='✓ Firma de prueba verificada en Micelio y en este navegador'
+  $('verify').onclick=()=>show(data.proof)
+  $('print').onclick=()=>window.print()
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(data.link);$('status').textContent='Enlace de práctica copiado'}catch{prompt('Enlace de práctica',data.link)}}
+  $('file').onclick=()=>{const a=document.createElement('a');a.download='practica-'+ref+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({...data,qr:undefined},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+ }catch{if(id===serial)$('status').textContent='No se pudo verificar el caso. Comprueba el enlace o vuelve a intentarlo.'}
+}
+addEventListener('hashchange',()=>show());show()
+</script></main></body></html>

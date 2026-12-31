@@ -1,0 +1,24 @@
+{
+  "key": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "dyzpoDYwq_MiB25AkZi-BtYO3yAu8UBlw_Ww72EXYqE"
+  },
+  "demos": [
+    {
+      "ref": "yungay",
+      "place": "Teatro Comunitario Novedades",
+      "proof": "eyJ2ZXJzaW9uIjoxLCJmb2xpbyI6IjNkNjUxM2EzLThhZjQtNGUwYi04ZmJiLTljYjdkYTlkMTg1ZCIsImV2ZW50IjoiQUkgRGF5IEJhcnJpbyBZdW5nYXkiLCJkYXRlIjoiMjAyNi0xMi0xMSIsIm5hbWUiOiLDgWxleCDCtyBQZXJzb25hIGZpY3RpY2lhIiwicm9sZSI6Ik1vZGVyYWNpw7NuIiwid29yayI6IlByw6FjdGljYSDCtyBDb29yZGluw7MgbGFzIHByZWd1bnRhcyBkZSB1biBjb252ZXJzYXRvcmlvIHNvYnJlIHRlY25vbG9nw61hIHkgY3VsdHVyYS4iLCJpc3N1ZWQiOiIyMDI2LTEyLTMxIiwiaXNzdWVyIjoiQWxwaGEgRG9jZXJlIMK3IFBpbG90byBNaWNlbGlvIn0.YIG-Ihug_pO7Zq3lzssBn6rH9hJz31lIOy-BunqYwtn1vlstgXEvE3-NTfH9LpYj97OQA_MRmMp3xMuPopb2Bw"
+    },
+    {
+      "ref": "bulnes",
+      "place": "Paseo Bulnes",
+      "proof": "eyJ2ZXJzaW9uIjoxLCJmb2xpbyI6IjgwMWU5Mjg2LTcwZDAtNDZhMy05ZmI1LTljOWNiZDE4ODgwZCIsImV2ZW50IjoiUmVnaXN0cm8gZGUgVHJhbWEgZW4gRmVyaWEgUGFzZW8gQnVsbmVzIiwiZGF0ZSI6IjIwMjYtMTItMjIiLCJuYW1lIjoiRW1pbGlhIMK3IFBlcnNvbmEgZmljdGljaWEiLCJyb2xlIjoiVmluY3VsYWNpw7NuIiwid29yayI6IlByw6FjdGljYSDCtyBQcmVzZW50w7MgbGEgZ3XDrWEgZGUgVHJhbWEgYSBsb3MgZW1wcmVuZGltaWVudG9zIGRlIGxhIGZlcmlhLiIsImlzc3VlZCI6IjIwMjYtMTItMzEiLCJpc3N1ZXIiOiJBbHBoYSBEb2NlcmUgwrcgUGlsb3RvIE1pY2VsaW8ifQ.FO2HB89MW7WQCrruJphwxrO3tjkvCYOieatjqP-NJrc4F7lSS6Is19OlxX69zekfbANF2LWrsPtBTdWjp_w1Dg"
+    },
+    {
+      "ref": "jaibot",
+      "place": "Colegio Cervantes",
+      "proof": "eyJ2ZXJzaW9uIjoxLCJmb2xpbyI6ImZjNTIzODgxLTVhYWEtNDE0Ni1hMjRmLTZjNWYwZDhiYWIwNiIsImV2ZW50IjoiUmVjcmVvIGNvbiBKYWlib3QiLCJkYXRlIjoiMjAyNi0xMi0yMyIsIm5hbWUiOiJMdWNhcyDCtyBQZXJzb25hIGZpY3RpY2lhIiwicm9sZSI6IlJvYsOzdGljYSIsIndvcmsiOiJQcsOhY3RpY2EgwrcgUHJlcGFyw7MgZWwgcm9ib3QgcGFyYSB1bmEgZGVtb3N0cmFjacOzbiBkdXJhbnRlIGVsIHJlY3Jlby4iLCJpc3N1ZWQiOiIyMDI2LTEyLTMxIiwiaXNzdWVyIjoiQWxwaGEgRG9jZXJlIMK3IFBpbG90byBNaWNlbGlvIn0.p4pUhDdts2pc59eO5aoYWsJs1vo8zzU9a0SowWRwLE210iCRAxkNwJLR6SdKq8Km2ToG5_YOlLYoNF3v8N04BA"
+    }
+  ]
+}

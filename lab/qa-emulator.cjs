@@ -59,7 +59,7 @@ async function main(){
       }catch{}
       await wait(140)
     }
-    tests=spawn(process.execPath,['--test','lab/firestore.integration.js','lab/trama.integration.js'],
+    tests=spawn(process.execPath,['--test',...(process.argv.includes('--legacy-pilot')?['lab/legacy-pilot.integration.js']:['lab/firestore.integration.js','lab/trama.integration.js'])],
       {...options,stdio:'inherit',timeout:120000})
     const result=await Promise.race([
       once(tests,'close').then(([code,signal])=>signal||code),
