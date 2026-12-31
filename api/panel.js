@@ -1,3 +1,4 @@
+import {snapshot,monitor} from '../src/health.js'
 import {guard} from '../src/traffic.js'
 import {connect} from '../src/firestore.js'
 import {sourceOf,reviewState,respond,matches,sha,decode,transition} from '../src/reviews.js'
@@ -20,9 +21,29 @@ async function handler(req,res){
  const isAdmin=!!process.env.MICELIO_ADMIN?.trim()&&req.headers.authorization==='Bearer '+process.env.MICELIO_ADMIN.trim()
  const b=req.body||{}
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json'))return fail(405,'Usa POST JSON.')
+ if(b.action==='signal'){
+  if(process.env.MICELIO_WRITES_PAUSED==='1')return fail(503,'Pausa')
+  const valid=k=>!!process.env[k]?.trim()&&req.headers.authorization==='Bearer '+process.env[k].trim()
+  const app=valid('LEGACY_REVIEW')?'legacy':valid('MICELIO_TRAMA')?'trama':null
+  if(!app)return fail(401,'Acceso de integración requerido.')
+  if(!['limited','busy','errors','pressure','oversize'].includes(b.reason))return fail(400,'Señal inválida.')
+  try{
+   db??=connect()
+   await db.collection('operations').doc(app).set({at:Date.now(),reason:b.reason})
+   return res.json({ok:true})
+  }catch{return fail(503,'Sin registro')}
+ }
  if(!['open','reply','qr'].includes(b.action)&&!isAdmin)return fail(401,'Acceso de equipo requerido.')
- if(!['open','list','qr','network','fuji'].includes(b.action)&&process.env.MICELIO_WRITES_PAUSED==='1')return fail(503,'Mantenimiento.')
+ if(!['open','list','qr','network','fuji','health'].includes(b.action)&&process.env.MICELIO_WRITES_PAUSED==='1')return fail(503,'Mantenimiento.')
  try{
+  if(b.action==='health')return res.json(await monitor(db??=connect()))
+  if(b.action==='usage'){
+   let safe
+   try{safe=snapshot(b.snapshot)}catch{return fail(400,'Resumen inválido')}
+   db??=connect()
+   await db.collection('operations').doc('usage').set(safe)
+   return res.json({ok:true})
+  }
   if(b.action==='fuji')return res.json(await checkFuji())
   if(b.action==='qr'){
    const {ref,reel}=b

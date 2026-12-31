@@ -4,7 +4,7 @@ for(const f of ['check.mjs','cloud.json','key.json','index.html'])copyFileSync('
 for(const f of ['swagger-ui.css','swagger-ui-bundle.js','LICENSE'])copyFileSync('node_modules/swagger-ui-dist/'+f,'public/'+f)
 const ui=readFileSync('admin/index.html','utf8')
  .replace('PILOTO LOCAL','PILOTO')
- .replace('Memoria de actividades</h1>','Panel de Micelio</h1><link rel="stylesheet" href="/dashboard.css"><div id="dashboard">Cargando panel…</div><div class="testnet" id="pilot"></div><h2 id="eventsHeading">Actividades y participantes</h2>')
+ .replace('Memoria de actividades</h1>','Panel de Micelio</h1><link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/health.css"><div id="monitor"></div><div id="dashboard">Cargando panel…</div><div class="testnet" id="pilot"></div><h2 id="eventsHeading">Actividades y participantes</h2>')
  .replace('<div id=paper>', '<div id="sharing"></div><div id=paper>')
  .replace("await $('paper').querySelector('img').decode()",`await $('paper').querySelector('img').decode()
  $('sharing').replaceChildren()
@@ -18,6 +18,7 @@ writeFileSync('public/admin.html',ui.replace('<main>',`<div id=login style="marg
 $('auth').onsubmit=async e=>{
  e.preventDefault();secret=$('auth').querySelector('input').value.trim()
  try{await refresh({action:'list'});$('login').hidden=true;document.querySelector('main').hidden=false;$('auth').reset()
+ import('/health.js').then(m=>m.mount($('monitor'),secret)).catch(()=>{$('monitor').textContent='Monitor no disponible.'})
  import('/dashboard.js').then(m=>{const reload=async()=>{try{await refresh({action:'list'});await m.dashboard($('dashboard'),secret,all,reload)}catch{alert('No se pudo actualizar el panel.')}};return m.dashboard($('dashboard'),secret,all,reload)}).catch(()=>{$('dashboard').textContent='No pudimos actualizar las emisiones. Recarga para reintentar.'})
  import('/pilot.js').then(m=>m.pilotPanel($('pilot'),secret)).catch(()=>{$('pilot').textContent='Panel de Testnet no disponible.'})}
  catch(err){$('err').textContent=err.message;secret=''}

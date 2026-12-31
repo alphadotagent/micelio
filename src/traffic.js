@@ -2,6 +2,22 @@ import {createHmac,randomBytes} from 'node:crypto'
 
 // Límites por instancia. El registro solo contiene etiquetas constantes y contadores.
 const secret=randomBytes(32)
+let signalDb
+const recent=new Map()
+async function signal(reason){
+ if(process.env.VERCEL_ENV!=='production'||process.env.MICELIO_WRITES_PAUSED==='1')return
+ const now=Date.now()
+ if(now-(recent.get(reason)||0)<300000)return
+ recent.set(reason,now)
+ let timer
+ try{
+  await Promise.race([(async()=>{
+  const {connect}=await import('./firestore.js')
+  signalDb??=connect()
+  await signalDb.collection('operations').doc('micelio').set({at:Date.now(),reason})
+  })(),new Promise(done=>{timer=setTimeout(done,1500)})])
+ }catch{}finally{clearTimeout(timer)}
+}
 export function budget(label,{perMinute,capacity,parallel,bytes},clock=Date.now,report=console.info){
  const clients=new Map()
  let start=clock(),active=0,left=capacity,lastLog=-Infinity
@@ -17,7 +33,8 @@ export function budget(label,{perMinute,capacity,parallel,bytes},clock=Date.now,
    if(Object.values(counts).some(Boolean))emit(now,'summary')
    clients.clear();start=now;left=capacity;counts=empty();lastLog=-Infinity
   }
-  function stop(code,reason,wait){
+  async function stop(code,reason,wait){
+   await signal(reason)
    counts[reason]++
    if(now-lastLog>=10000)emit(now,reason)
    res.setHeader('Cache-Control','private, no-store')
@@ -39,10 +56,11 @@ export function budget(label,{perMinute,capacity,parallel,bytes},clock=Date.now,
   active++;counts.accepted++;counts.peak=Math.max(counts.peak,active)
   const window=counts
   try{
+   if(used+1===Math.ceil(perMinute*.8)||left===Math.floor(capacity*.2))await signal('pressure')
    const result=await run()
-   if(res.statusCode>=500)window.errors++
+   if(res.statusCode>=500){window.errors++;if(window.errors===2)await signal('errors')}
    return result
-  }catch(e){window.errors++;throw e}
+  }catch(e){window.errors++;if(window.errors===2)await signal('errors');throw e}
   finally{
    active--
    if(window===counts&&(counts.accepted===1||counts.errors>0&&clock()-lastLog>=10000)){
